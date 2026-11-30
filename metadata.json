@@ -1,0 +1,6 @@
+{
+  "name": "Oltin Karvon",
+  "description": "Samarqand vohasida oltin karvonni tungi bosqinchilardan himoya qiluvchi tezkor 2D arkada o'yini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

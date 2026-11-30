@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <!-- Unified 3x3 glossy beveled puzzle icon matching all PNG app icons -->
+  <!-- Row 1: Yellow, Yellow, Cyan -->
+  <g>
+    <rect x="76" y="76" width="104" height="104" rx="22" fill="#EAB308"/>
+    <rect x="76" y="76" width="104" height="24" rx="16" fill="#FDE047"/>
+    <rect x="76" y="158" width="104" height="22" rx="14" fill="#CA8A04"/>
+  </g>
+  <g>
+    <rect x="204" y="76" width="104" height="104" rx="22" fill="#EAB308"/>
+    <rect x="204" y="76" width="104" height="24" rx="16" fill="#FDE047"/>
+    <rect x="204" y="158" width="104" height="22" rx="14" fill="#CA8A04"/>
+  </g>
+  <g>
+    <rect x="332" y="76" width="104" height="104" rx="22" fill="#0EA5E9"/>
+    <rect x="332" y="76" width="104" height="24" rx="16" fill="#67E8F9"/>
+    <rect x="332" y="158" width="104" height="22" rx="14" fill="#0284C7"/>
+  </g>
+  <!-- Row 2: Yellow, Green, Cyan -->
+  <g>
+    <rect x="76" y="204" width="104" height="104" rx="22" fill="#EAB308"/>
+    <rect x="76" y="204" width="104" height="24" rx="16" fill="#FDE047"/>
+    <rect x="76" y="286" width="104" height="22" rx="14" fill="#CA8A04"/>
+  </g>
+  <g>
+    <rect x="204" y="204" width="104" height="104" rx="22" fill="#22C55E"/>
+    <rect x="204" y="204" width="104" height="24" rx="16" fill="#4ADE80"/>
+    <rect x="204" y="286" width="104" height="22" rx="14" fill="#16A34A"/>
+  </g>
+  <g>
+    <rect x="332" y="204" width="104" height="104" rx="22" fill="#0EA5E9"/>
+    <rect x="332" y="204" width="104" height="24" rx="16" fill="#67E8F9"/>
+    <rect x="332" y="286" width="104" height="22" rx="14" fill="#0284C7"/>
+  </g>
+  <!-- Row 3: Red, Green, Purple -->
+  <g>
+    <rect x="76" y="332" width="104" height="104" rx="22" fill="#EF4444"/>
+    <rect x="76" y="332" width="104" height="24" rx="16" fill="#F87171"/>
+    <rect x="76" y="414" width="104" height="22" rx="14" fill="#DC2626"/>
+  </g>
+  <g>
+    <rect x="204" y="332" width="104" height="104" rx="22" fill="#22C55E"/>
+    <rect x="204" y="332" width="104" height="24" rx="16" fill="#4ADE80"/>
+    <rect x="204" y="414" width="104" height="22" rx="14" fill="#16A34A"/>
+  </g>
+  <g>
+    <rect x="332" y="332" width="104" height="104" rx="22" fill="#9333EA"/>
+    <rect x="332" y="332" width="104" height="24" rx="16" fill="#C084FC"/>
+    <rect x="332" y="414" width="104" height="22" rx="14" fill="#7E22CE"/>
+  </g>
+</svg>
