@@ -18,10 +18,14 @@ const BASS_NOTES = [
 
 export class PuzzleAudio {
   private ctx: AudioContext | null = null;
+  private musicMasterGain: GainNode | null = null;
   private sfxEnabled: boolean = true;
   private musicEnabled: boolean = true;
   private musicTimerId: number | null = null;
   private stepIndex: number = 0;
+  private hasUnlocked: boolean = false;
+  private isBackgrounded: boolean = false;
+  private swooshBuffer: AudioBuffer | null = null;
 
   constructor() {
     try {
@@ -31,6 +35,11 @@ export class PuzzleAudio {
       this.sfxEnabled = true;
       this.musicEnabled = true;
     }
+  }
+
+  private isPageHidden(): boolean {
+    if (typeof document === 'undefined') return false;
+    return document.hidden || document.visibilityState !== 'visible';
   }
 
   public isSfxEnabled(): boolean {
@@ -59,6 +68,7 @@ export class PuzzleAudio {
       // Ignore storage errors
     }
     if (this.musicEnabled) {
+      this.isBackgrounded = this.isPageHidden();
       this.startMusic();
     } else {
       this.stopMusic();
@@ -67,12 +77,18 @@ export class PuzzleAudio {
   }
 
   private ensureCtx(): AudioContext | null {
+    if (this.isBackgrounded || this.isPageHidden()) {
+      return null;
+    }
     if (!this.ctx) {
       const Ctx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) return null;
       this.ctx = new Ctx();
+      this.musicMasterGain = this.ctx.createGain();
+      this.musicMasterGain.gain.setValueAtTime(1, this.ctx.currentTime);
+      this.musicMasterGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
@@ -81,6 +97,8 @@ export class PuzzleAudio {
   }
 
   public unlockAndStartMusic(): void {
+    if (this.isBackgrounded || this.isPageHidden()) return;
+    this.hasUnlocked = true;
     this.ensureCtx();
     if (this.musicEnabled) {
       this.startMusic();
@@ -89,13 +107,23 @@ export class PuzzleAudio {
 
   public startMusic(): void {
     if (!this.musicEnabled || this.musicTimerId !== null) return;
+    if (this.isBackgrounded || this.isPageHidden()) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
 
+    if (this.musicMasterGain) {
+      this.musicMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+      this.musicMasterGain.gain.setValueAtTime(1, ctx.currentTime);
+    }
+
     this.musicTimerId = window.setInterval(() => {
-      if (!this.musicEnabled) return;
+      if (!this.musicEnabled || this.isBackgrounded || this.isPageHidden()) {
+        this.stopMusic();
+        return;
+      }
       const c = this.ctx;
-      if (!c || c.state !== 'running') return;
+      const master = this.musicMasterGain;
+      if (!c || !master || c.state !== 'running') return;
 
       const now = c.currentTime;
       const melFreq = MELODY_NOTES[this.stepIndex % MELODY_NOTES.length];
@@ -111,7 +139,7 @@ export class PuzzleAudio {
         gain.gain.linearRampToValueAtTime(0.032, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
         osc.connect(gain);
-        gain.connect(c.destination);
+        gain.connect(master);
         osc.start(now);
         osc.stop(now + 0.25);
       }
@@ -125,7 +153,7 @@ export class PuzzleAudio {
         gain.gain.linearRampToValueAtTime(0.024, now + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
         osc.connect(gain);
-        gain.connect(c.destination);
+        gain.connect(master);
         osc.start(now);
         osc.stop(now + 0.35);
       }
@@ -137,6 +165,29 @@ export class PuzzleAudio {
       window.clearInterval(this.musicTimerId);
       this.musicTimerId = null;
     }
+    if (this.ctx && this.musicMasterGain) {
+      try {
+        this.musicMasterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+        this.musicMasterGain.gain.setValueAtTime(0, this.ctx.currentTime);
+      } catch {
+        // Ignore AudioParam errors on closed context
+      }
+    }
+  }
+
+  public suspendForBackground(): void {
+    this.isBackgrounded = true;
+    this.stopMusic();
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend();
+    }
+  }
+
+  public resumeFromBackground(): void {
+    if (this.isPageHidden()) return;
+    this.isBackgrounded = false;
+    if (!this.hasUnlocked || !this.musicEnabled) return;
+    this.startMusic();
   }
 
   private vibrate(ms: number): void {
@@ -204,28 +255,96 @@ export class PuzzleAudio {
     osc.stop(now + 0.09);
   }
 
-  public playClear(linesCount: number): void {
-    this.vibrate(Math.min(40, 14 + linesCount * 8));
+  private getSwooshBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.swooshBuffer && this.swooshBuffer.sampleRate === ctx.sampleRate) {
+      return this.swooshBuffer;
+    }
+    const len = Math.floor(ctx.sampleRate * 0.24);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      // Textured fizzle envelope for "bjjillab" sparkle-vanish texture
+      const env = Math.pow(1 - i / len, 1.35);
+      data[i] = (Math.random() * 2 - 1) * env;
+    }
+    this.swooshBuffer = buffer;
+    return buffer;
+  }
+
+  public playClear(linesCount: number, comboCount: number = 1): void {
+    this.vibrate(Math.min(50, 18 + linesCount * 8));
     if (!this.sfxEnabled) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
-    const scale = [523.25, 659.25, 783.99, 1046.5];
-    const count = Math.min(4, Math.max(1, linesCount));
-    for (let i = 0; i < count + 1; i++) {
-      const freq = scale[Math.min(scale.length - 1, i)] * (linesCount > 2 ? 1.12 : 1);
+
+    // 1. Sizzling "Bjjj!" high-frequency sparkle-fizzle vanish burst
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = this.getSwooshBuffer(ctx);
+    const fizzFilter = ctx.createBiquadFilter();
+    fizzFilter.type = 'bandpass';
+    fizzFilter.Q.setValueAtTime(2.4, now);
+    fizzFilter.frequency.setValueAtTime(3400, now);
+    fizzFilter.frequency.exponentialRampToValueAtTime(950, now + 0.22);
+    const fizzGain = ctx.createGain();
+    fizzGain.gain.setValueAtTime(0.001, now);
+    fizzGain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+    fizzGain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+    noiseSrc.connect(fizzFilter);
+    fizzFilter.connect(fizzGain);
+    fizzGain.connect(ctx.destination);
+    noiseSrc.start(now);
+    noiseSrc.stop(now + 0.24);
+
+    // 2. Rapid crystalline micro-pops ("bjjillab" crackle sparkles)
+    const sparkleNotes = [1480, 1975, 2349, 2793, 3135];
+    sparkleNotes.forEach((freq, idx) => {
+      const spOsc = ctx.createOscillator();
+      const spGain = ctx.createGain();
+      spOsc.type = 'sine';
+      const st = now + idx * 0.032;
+      spOsc.frequency.setValueAtTime(freq, st);
+      spOsc.frequency.exponentialRampToValueAtTime(freq * 1.18, st + 0.045);
+      spGain.gain.setValueAtTime(0.055, st);
+      spGain.gain.exponentialRampToValueAtTime(0.001, st + 0.055);
+      spOsc.connect(spGain);
+      spGain.connect(ctx.destination);
+      spOsc.start(st);
+      spOsc.stop(st + 0.06);
+    });
+
+    // 3. Dedicated Celebratory Clear Music Riff ("alohida music" distinct from background)
+    const comboMult = 1 + Math.min(7, Math.max(0, comboCount - 1)) * 0.07;
+    const fanfareLead = [392.0, 523.25, 659.25, 783.99, 1046.5];
+    const leadCount = linesCount >= 2 ? 5 : 4;
+    for (let i = 0; i < leadCount; i++) {
+      const freq = fanfareLead[i] * comboMult;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'sine';
-      const t = now + i * 0.045;
+      osc.type = 'triangle';
+      const t = now + 0.025 + i * 0.055;
       osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.095, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.115, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(t);
-      osc.stop(t + 0.23);
+      osc.stop(t + 0.29);
     }
+
+    // Warm triumph bass root hit to make the clear music feel full and rewarding
+    const bassOsc = ctx.createOscillator();
+    const bassGain = ctx.createGain();
+    bassOsc.type = 'sine';
+    bassOsc.frequency.setValueAtTime(196 * comboMult, now + 0.02);
+    bassOsc.frequency.exponentialRampToValueAtTime(130.8 * comboMult, now + 0.26);
+    bassGain.gain.setValueAtTime(0.13, now + 0.02);
+    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    bassOsc.connect(bassGain);
+    bassGain.connect(ctx.destination);
+    bassOsc.start(now + 0.02);
+    bassOsc.stop(now + 0.29);
   }
 
   public playLevelUp(): void {

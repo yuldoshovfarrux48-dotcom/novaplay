@@ -30,9 +30,20 @@
 4. Android Studio ochilganda yuqoridagi **Run ▶** tugmasini bosing — o'yin to'g'ridan-to'g'ri telefoningizga o'rnatiladi!
    - Yoki APK fayl olish uchun: **Build → Build Bundle(s) / APK(s) → Build APK(s)** ni tanlab, tayyor `app-debug.apk` faylni USB orqali telefonga tashlab o'rnatishingiz mumkin.
 
-## 4. Bir xil ilova ikonkasini Android Studio ga qo'yish
-Android Studio da `app` papkasiga o'ng tugma → **New → Image Asset** ga kirib, loyihadagi `public/pwa-512x512.png` rasmini tanlasangiz, Android telefonda ham xuddi shunday bir xil NovaPlay ikonkasi chiqadi.
+## 4. Play Market ko‘rinishi (Ikonka va Banner tayyor!)
+Loyihada Play Market uchun professional 3D grafikalar tayyorlab qo‘yilgan:
+- **Ilova ikonkasi (512×512):** `public/store-assets/playstore-icon-512.png` (va `public/pwa-512x512.png`)
+- **Play Market asosiy banneri (Feature Graphic, 1024×500):** `public/store-assets/feature-graphic.png`
+Android Studio da `app` papkasiga o'ng tugma → **New → Image Asset** ga kirib `public/pwa-512x512.png` ni tanlasangiz, Android telefonda ham xuddi shunday 3D NovaPlay ikonkasi chiqadi.
 
 ## 5. Play Market ga joylash (.aab)
 1. `.env` faylida `VITE_ADMOB_REWARDED_ID="ca-app-pub-..."` ni yozing va `npm run cap:sync` bajaring.
-2. Android Studio da **Build → Generate Signed Bundle / APK → Android App Bundle (.aab)** orqali imzolangan `.aab` faylni yaratib Google Play Console ga yuklang.
+2. Android Studio da **Build → Generate Signed Bundle / APK → Android App Bundle (.aab)** orqali imzolangan `.aab` faylni yaratib Google Play Console ga yuklang, hamda **Store listing** bo‘limiga `public/store-assets/playstore-icon-512.png` va `public/store-assets/feature-graphic.png` rasmlarini qo‘shing.
+3. **MUHIM:** Keystore (`.jks`) faylingiz va parolini xavfsiz joyga saqlab qo‘ying! Keyingi barcha yangilanishlar (Update) faqat **xuddi o‘sha keystore** bilan imzolangan taqdirdagina Play Marketga yuklanadi.
+
+## 6. Keyinchalik o‘yinga yangiliklar qo‘shish va yangilash (Update)
+O‘yinni Play Marketdan yuklab o‘ynayotgan foydalanuvchilar **Update** qilganda ularning rekordi va bosqichi o‘chib ketmaydi — avtomatik saqlanib qoladi! Yangi funksiya yoki bosqich qo‘shgandan keyin quyidagi 4 qadamni bajaring:
+1. `src/puzzle/appVersion.ts` faylida `APP_VERSION` ni oshiring (masalan `'1.1.0'` → `'1.2.0'`) va `RELEASE_NOTES` ro‘yxatiga yangiliklarni yozib qo‘ying — foydalanuvchi yangilagan zahoti unga «Yangiliklar» oynasi ko‘rinadi.
+2. `android/app/build.gradle` faylida **`versionCode`** ni har safar +1 ga oshiring (masalan `1` → `2` → `3`) va **`versionName`** ni `"1.2.0"` ga o‘zgartiring.
+3. Terminalda `npm run cap:sync` buyrug‘ini bering.
+4. Android Studio da o‘sha eski keystore bilan yangi `.aab` fayl yasab Google Play Console → **Production → Create new release** ga yuklang. Play Market o‘yinchilarga avtomatik yangilanish yuboradi!

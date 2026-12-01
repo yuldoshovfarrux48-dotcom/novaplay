@@ -36,43 +36,99 @@
 @keyframes blockSwiftClear {
   0% {
     transform: scale(1) rotate(0deg);
+    filter: brightness(1.4);
     opacity: 1;
   }
-  45% {
-    transform: scale(1.14) rotate(8deg);
-    opacity: 0.95;
+  35% {
+    transform: scale(1.18) rotate(6deg);
+    filter: brightness(1.7);
+    opacity: 1;
   }
   100% {
-    transform: scale(0.15) translateY(-16px) rotate(18deg);
+    transform: scale(0.08) translateY(-18px) rotate(24deg);
     opacity: 0;
   }
 }
 
+@keyframes blockBjjClear {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+    filter: brightness(1.4);
+    opacity: 1;
+  }
+  20% {
+    transform: scale(1.16) translate3d(-2px, 1px, 0);
+    filter: brightness(2);
+    opacity: 1;
+  }
+  42% {
+    transform: scale(1.05) translate3d(2px, -2px, 0);
+    filter: brightness(1.85);
+    opacity: 0.95;
+  }
+  65% {
+    transform: scale(1.14) translate3d(-1px, -3px, 0);
+    filter: brightness(2.1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0.08) translate3d(0, -16px, 0) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+.animate-bjj-clear {
+  animation: blockBjjClear 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .animate-clear-cell {
-  animation: blockSwiftClear 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: blockSwiftClear 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes lineBeamSweep {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+}
+
+.animate-line-beam {
+  animation: lineBeamSweep 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes praisePop {
   0% {
-    transform: translateY(10px) scale(0.65);
+    transform: translateY(14px) scale(0.5);
     opacity: 0;
   }
-  25% {
-    transform: translateY(-4px) scale(1.1);
+  11% {
+    transform: translateY(-2px) scale(1.14);
     opacity: 1;
   }
-  75% {
-    transform: translateY(-10px) scale(1);
+  18% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(-4px) scale(1);
     opacity: 1;
   }
   100% {
-    transform: translateY(-22px) scale(0.95);
+    transform: translateY(-22px) scale(0.94);
     opacity: 0;
   }
 }
 
 .animate-praise-pop {
-  animation: praisePop 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: praisePop 2300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes puzzleCubeSpin {
@@ -92,20 +148,20 @@
 }
 
 @keyframes colorSpark0 {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  100% { transform: translate3d(-18px, -22px, 0) scale(0.2); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(-26px, -30px, 0) scale(0.15) rotate(-90deg); opacity: 0; }
 }
 @keyframes colorSpark1 {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  100% { transform: translate3d(20px, -18px, 0) scale(0.2); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(28px, -26px, 0) scale(0.15) rotate(90deg); opacity: 0; }
 }
 @keyframes colorSpark2 {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  100% { transform: translate3d(-14px, 18px, 0) scale(0.2); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(-22px, 24px, 0) scale(0.15) rotate(-75deg); opacity: 0; }
 }
 @keyframes colorSpark3 {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
-  100% { transform: translate3d(16px, 16px, 0) scale(0.2); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(24px, 24px, 0) scale(0.15) rotate(80deg); opacity: 0; }
 }
 
 .animate-spark-0 { animation: colorSpark0 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -120,6 +176,109 @@
 
 .animate-hint-pulse {
   animation: hintPulse 900ms ease-in-out infinite;
+}
+
+@keyframes auroraDrift1 {
+  0%, 100% { transform: translate3d(-6%, -4%, 0) scale(1); }
+  50% { transform: translate3d(8%, 6%, 0) scale(1.12); }
+}
+
+@keyframes auroraDrift2 {
+  0%, 100% { transform: translate3d(6%, 5%, 0) scale(1.06); }
+  50% { transform: translate3d(-8%, -6%, 0) scale(0.95); }
+}
+
+@keyframes floatTileSlow {
+  0% { transform: translate3d(0, 14vh, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.22; }
+  85% { opacity: 0.2; }
+  100% { transform: translate3d(18px, -112vh, 0) rotate(42deg); opacity: 0; }
+}
+
+@keyframes twinkleStar {
+  0%, 100% { opacity: 0.22; transform: scale(0.85); }
+  50% { opacity: 0.85; transform: scale(1.15); }
+}
+
+.animate-aurora-1 {
+  animation: auroraDrift1 18s ease-in-out infinite;
+}
+
+.animate-aurora-2 {
+  animation: auroraDrift2 22s ease-in-out infinite;
+}
+
+.animate-float-tile {
+  animation: floatTileSlow linear infinite;
+}
+
+.animate-twinkle {
+  animation: twinkleStar ease-in-out infinite;
+}
+
+@keyframes jewelGlint {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.animate-jewel-glint {
+  animation: jewelGlint 2.2s ease-in-out infinite;
+}
+
+@keyframes auraBeamPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scaleY(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.06);
+  }
+}
+
+.animate-aura-beam {
+  transform-origin: bottom center;
+  animation: auraBeamPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes starFloatUp {
+  0% {
+    opacity: 0.25;
+    transform: translateY(4px) scale(0.75);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-13px) scale(0.7);
+  }
+}
+
+.animate-star-float {
+  animation: starFloatUp 1.05s ease-out infinite;
+}
+
+@keyframes placeFlashPop {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(1.04);
+  }
+}
+
+.animate-place-flash {
+  animation: placeFlashPop 320ms ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

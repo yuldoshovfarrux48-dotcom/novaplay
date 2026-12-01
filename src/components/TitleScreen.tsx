@@ -1,5 +1,5 @@
-import { Crown, Music, Volume2, VolumeX } from 'lucide-react';
-import { useEffect } from 'react';
+import { Crown, Flame, Info, Music, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { TRANSLATIONS } from '../puzzle/i18n';
 import { GameMode, HighScores, Language } from '../puzzle/types';
 import { BlockCell } from './BlockCell';
@@ -10,11 +10,13 @@ interface TitleScreenProps {
   sfxOn: boolean;
   selectedMode: GameMode;
   highScores: HighScores;
+  streakDays: number;
   onSelectMode: (mode: GameMode) => void;
   onStart: (mode?: GameMode) => void;
   onSelectLang: (lang: Language) => void;
   onToggleMusic: () => void;
   onToggleSfx: () => void;
+  onResetRecord: (mode: GameMode) => void;
 }
 
 const LANG_OPTIONS: { code: Language; label: string }[] = [
@@ -29,13 +31,16 @@ export function TitleScreen({
   sfxOn,
   selectedMode,
   highScores,
+  streakDays,
   onSelectMode,
   onStart,
   onSelectLang,
   onToggleMusic,
   onToggleSfx,
+  onResetRecord,
 }: TitleScreenProps) {
   const t = TRANSLATIONS[lang];
+  const [showStreakInfo, setShowStreakInfo] = useState(false);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -49,9 +54,33 @@ export function TitleScreen({
   }, [onStart]);
 
   return (
-    <div className="relative flex h-dvh w-screen flex-col justify-between overflow-y-auto overflow-x-hidden bg-gradient-to-b from-[#2563EB] via-[#1D4ED8] to-[#172554] px-4 pt-safe pb-safe sm:px-8">
-      {/* Top Utility Header: Language (RU/EN/UZ) + Music + SFX */}
-      <header className="relative z-10 flex items-center justify-end gap-2 pt-2">
+    <div className="relative flex h-dvh w-screen flex-col justify-between overflow-y-auto overflow-x-hidden px-4 pt-safe pb-safe sm:px-8">
+      {/* Top Utility Header: Daily Streak + Language (RU/EN/UZ) + Music + SFX */}
+      <header className="relative z-20 flex items-center justify-between gap-2 pt-2">
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setShowStreakInfo((v) => !v)}
+            aria-label={t.streakTooltip}
+            className="flex h-10 items-center gap-1.5 rounded-xl border border-amber-400/40 bg-[#131E3A]/85 px-2.5 text-xs font-bold text-amber-300 transition-colors hover:border-amber-300/70 cursor-pointer"
+          >
+            <Flame className="h-3.5 w-3.5 fill-amber-400 text-orange-400 shrink-0" />
+            <span className="tabular-nums">{streakDays}</span>
+            <span className="text-amber-100/90 whitespace-nowrap">{t.streakDaysLabel}</span>
+            <Info className="h-3 w-3 text-amber-200/70 shrink-0" />
+          </button>
+
+          {showStreakInfo && (
+            <button
+              type="button"
+              onClick={() => setShowStreakInfo(false)}
+              className="absolute left-0 top-12 z-30 w-56 rounded-xl border border-amber-300/50 bg-[#0F172A]/95 px-3 py-2 text-left text-[11px] font-semibold leading-snug text-amber-100 shadow-lg cursor-pointer"
+            >
+              {t.streakTooltip}
+            </button>
+          )}
+        </div>
+
         <div className="ml-auto flex items-center gap-2">
           <div className="flex items-center rounded-xl border border-white/20 bg-[#131E3A]/80 p-1">
             {LANG_OPTIONS.map((opt) => (
@@ -141,17 +170,39 @@ export function TitleScreen({
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-[2px] shrink-0 pt-0.5">
-                <div className="h-3.5 w-3.5"><BlockCell color="amber" /></div>
-                <div className="h-3.5 w-3.5"><BlockCell color="rose" /></div>
-                <div className="h-3.5 w-3.5"><BlockCell color="emerald" /></div>
-                <div className="h-3.5 w-3.5"><BlockCell color="cyan" /></div>
+                <div className="h-3.5 w-3.5"><BlockCell color="amber" compact /></div>
+                <div className="h-3.5 w-3.5"><BlockCell color="rose" compact /></div>
+                <div className="h-3.5 w-3.5"><BlockCell color="emerald" compact /></div>
+                <div className="h-3.5 w-3.5"><BlockCell color="cyan" compact /></div>
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center gap-2 text-xs font-mono font-bold tabular-nums text-yellow-300">
-              <span>{t.levelLabel} {highScores.adventureLevel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{highScores.adventure.toLocaleString()}</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-mono font-bold tabular-nums text-yellow-300">
+              <div className="flex items-center gap-2">
+                <span>{t.levelLabel} {highScores.adventureLevel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{highScores.adventure.toLocaleString()}</span>
+              </div>
+              {highScores.adventure > 0 && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onResetRecord('adventure');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation();
+                      onResetRecord('adventure');
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-blue-200 hover:bg-white/15 cursor-pointer"
+                >
+                  <RotateCcw className="h-2.5 w-2.5" />
+                  <span>{t.resetRecordBtn}</span>
+                </span>
+              )}
             </div>
           </button>
 
@@ -176,19 +227,41 @@ export function TitleScreen({
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-[2px] shrink-0 pt-0.5">
-                <div className="h-3 w-3"><BlockCell color="emerald" /></div>
-                <div className="h-3 w-3"><BlockCell color="emerald" /></div>
-                <div className="h-3 w-3"><BlockCell color={null} /></div>
-                <div className="h-3 w-3"><BlockCell color="emerald" /></div>
-                <div className="h-3 w-3"><BlockCell color="amber" /></div>
-                <div className="h-3 w-3"><BlockCell color="amber" /></div>
+                <div className="h-3 w-3"><BlockCell color="emerald" compact /></div>
+                <div className="h-3 w-3"><BlockCell color="emerald" compact /></div>
+                <div className="h-3 w-3"><BlockCell color={null} compact /></div>
+                <div className="h-3 w-3"><BlockCell color="emerald" compact /></div>
+                <div className="h-3 w-3"><BlockCell color="amber" compact /></div>
+                <div className="h-3 w-3"><BlockCell color="amber" compact /></div>
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center gap-2 text-xs font-mono font-bold tabular-nums text-emerald-300">
-              <span>{t.bestLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{highScores.puzzle8x8.toLocaleString()}</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-mono font-bold tabular-nums text-emerald-300">
+              <div className="flex items-center gap-2">
+                <span>{t.bestLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{highScores.puzzle8x8.toLocaleString()}</span>
+              </div>
+              {highScores.puzzle8x8 > 0 && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onResetRecord('puzzle8x8');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation();
+                      onResetRecord('puzzle8x8');
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-blue-200 hover:bg-white/15 cursor-pointer"
+                >
+                  <RotateCcw className="h-2.5 w-2.5" />
+                  <span>{t.resetRecordBtn}</span>
+                </span>
+              )}
             </div>
           </button>
 
@@ -213,19 +286,41 @@ export function TitleScreen({
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-[2px] shrink-0 pt-0.5">
-                <div className="h-3 w-3"><BlockCell color={null} /></div>
-                <div className="h-3 w-3"><BlockCell color="cyan" /></div>
-                <div className="h-3 w-3"><BlockCell color={null} /></div>
-                <div className="h-3 w-3"><BlockCell color="cyan" /></div>
-                <div className="h-3 w-3"><BlockCell color="cyan" /></div>
-                <div className="h-3 w-3"><BlockCell color="cyan" /></div>
+                <div className="h-3 w-3"><BlockCell color={null} compact /></div>
+                <div className="h-3 w-3"><BlockCell color="cyan" compact /></div>
+                <div className="h-3 w-3"><BlockCell color={null} compact /></div>
+                <div className="h-3 w-3"><BlockCell color="cyan" compact /></div>
+                <div className="h-3 w-3"><BlockCell color="cyan" compact /></div>
+                <div className="h-3 w-3"><BlockCell color="cyan" compact /></div>
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center gap-2 text-xs font-mono font-bold tabular-nums text-sky-300">
-              <span>{t.bestLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{highScores.classic_tetris.toLocaleString()}</span>
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-mono font-bold tabular-nums text-sky-300">
+              <div className="flex items-center gap-2">
+                <span>{t.bestLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>{highScores.classic_tetris.toLocaleString()}</span>
+              </div>
+              {highScores.classic_tetris > 0 && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onResetRecord('classic_tetris');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.stopPropagation();
+                      onResetRecord('classic_tetris');
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-blue-200 hover:bg-white/15 cursor-pointer"
+                >
+                  <RotateCcw className="h-2.5 w-2.5" />
+                  <span>{t.resetRecordBtn}</span>
+                </span>
+              )}
             </div>
           </button>
         </div>
@@ -240,9 +335,14 @@ export function TitleScreen({
         </button>
       </div>
 
-      {/* Subtle Bottom Hint */}
-      <footer className="relative z-10 pb-1 text-center text-[11px] sm:text-xs text-blue-100/70">
-        {selectedMode === 'classic_tetris' ? t.tetrisHintDesktop : t.puzzleHint}
+      {/* Subtle Bottom Hint + NovaPlay Attribution */}
+      <footer className="relative z-10 flex flex-col items-center gap-1 pb-1 text-center">
+        <p className="text-[11px] sm:text-xs text-blue-100/75">
+          {selectedMode === 'classic_tetris' ? t.tetrisHintDesktop : t.puzzleHint}
+        </p>
+        <p className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-yellow-300/85">
+          Powered by NovaPlay
+        </p>
       </footer>
     </div>
   );

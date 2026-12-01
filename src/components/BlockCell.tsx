@@ -1,53 +1,92 @@
 import { memo } from 'react';
+import { BLOCK_COLORS } from '../puzzle/shapes';
 import { BlockColor } from '../puzzle/types';
+
+export interface WhiteOutlineEdges {
+  top?: boolean;
+  right?: boolean;
+  bottom?: boolean;
+  left?: boolean;
+}
 
 interface BlockCellProps {
   color: BlockColor | null;
   ghostColor?: BlockColor | null;
   willClearHighlight?: boolean;
   clearing?: boolean;
+  compact?: boolean;
+  whiteOutline?: WhiteOutlineEdges | null;
+  starburst?: boolean;
   sizeClass?: string;
 }
 
-// Vibrant Block Blast glossy 3D beveled colors inspired by reference screenshots
-const FILLED_CLASSES: Record<BlockColor, string> = {
-  cyan: 'bg-sky-400 border-t-[3px] border-t-sky-200 border-l-[2px] border-l-sky-300 border-b-[3px] border-b-sky-700 border-r-[2px] border-r-sky-600',
-  amber: 'bg-yellow-400 border-t-[3px] border-t-yellow-100 border-l-[2px] border-l-yellow-200 border-b-[3px] border-b-amber-600 border-r-[2px] border-r-amber-600',
-  emerald: 'bg-emerald-500 border-t-[3px] border-t-emerald-200 border-l-[2px] border-l-emerald-300 border-b-[3px] border-b-emerald-800 border-r-[2px] border-r-emerald-700',
-  rose: 'bg-rose-500 border-t-[3px] border-t-rose-200 border-l-[2px] border-l-rose-300 border-b-[3px] border-b-rose-800 border-r-[2px] border-r-rose-700',
-  blue: 'bg-blue-500 border-t-[3px] border-t-blue-200 border-l-[2px] border-l-blue-300 border-b-[3px] border-b-blue-800 border-r-[2px] border-r-blue-700',
-  orange: 'bg-orange-500 border-t-[3px] border-t-orange-200 border-l-[2px] border-l-orange-300 border-b-[3px] border-b-orange-800 border-r-[2px] border-r-orange-700',
-  violet: 'bg-purple-500 border-t-[3px] border-t-purple-200 border-l-[2px] border-l-purple-300 border-b-[3px] border-b-purple-800 border-r-[2px] border-r-purple-700',
-};
+// Luminous faceted 3D jewel blocks with 45-degree mitered bevels & glossy crystal shine
+interface JewelStyle {
+  faceBg: string;
+  topBevel: string;
+  leftBevel: string;
+  rightBevel: string;
+  bottomBevel: string;
+  outerGlow: string;
+}
 
-const INNER_PIP_CLASSES: Record<BlockColor, string> = {
-  cyan: 'bg-sky-600/45 border-sky-200/45',
-  amber: 'bg-amber-600/40 border-yellow-100/55',
-  emerald: 'bg-emerald-800/45 border-emerald-200/45',
-  rose: 'bg-rose-800/45 border-rose-200/45',
-  blue: 'bg-blue-800/45 border-blue-200/45',
-  orange: 'bg-orange-800/45 border-orange-200/45',
-  violet: 'bg-purple-800/45 border-purple-200/45',
-};
-
-const CLEAR_GLOW_CLASSES: Record<BlockColor, string> = {
-  cyan: 'bg-sky-300',
-  amber: 'bg-yellow-200',
-  emerald: 'bg-emerald-300',
-  rose: 'bg-rose-300',
-  blue: 'bg-blue-300',
-  orange: 'bg-orange-300',
-  violet: 'bg-purple-300',
-};
-
-const GHOST_CLASSES: Record<BlockColor, string> = {
-  cyan: 'bg-sky-400/35 border-2 border-sky-200/85',
-  amber: 'bg-yellow-400/35 border-2 border-yellow-200/85',
-  emerald: 'bg-emerald-400/35 border-2 border-emerald-200/85',
-  rose: 'bg-rose-400/35 border-2 border-rose-200/85',
-  blue: 'bg-blue-400/35 border-2 border-blue-200/85',
-  orange: 'bg-orange-400/35 border-2 border-orange-200/85',
-  violet: 'bg-purple-400/35 border-2 border-purple-200/85',
+const JEWEL_STYLES: Record<BlockColor, JewelStyle> = {
+  cyan: {
+    faceBg: 'linear-gradient(145deg, #9CF5FF 0%, #1EDBFF 42%, #00AEEF 100%)',
+    topBevel: '#D6FBFF',
+    leftBevel: '#67E8FF',
+    rightBevel: '#008ED6',
+    bottomBevel: '#005FA3',
+    outerGlow: 'rgba(30, 219, 255, 0.42)',
+  },
+  amber: {
+    faceBg: 'linear-gradient(145deg, #FFF799 0%, #FFD624 44%, #F5A300 100%)',
+    topBevel: '#FFFCD6',
+    leftBevel: '#FFE347',
+    rightBevel: '#DF8900',
+    bottomBevel: '#AD5C00',
+    outerGlow: 'rgba(255, 214, 36, 0.48)',
+  },
+  emerald: {
+    faceBg: 'linear-gradient(145deg, #B4FF99 0%, #3EE820 42%, #13B806 100%)',
+    topBevel: '#E0FFD6',
+    leftBevel: '#6AF244',
+    rightBevel: '#0F9E06',
+    bottomBevel: '#086B02',
+    outerGlow: 'rgba(62, 232, 32, 0.42)',
+  },
+  rose: {
+    faceBg: 'linear-gradient(145deg, #FF9991 0%, #FF3B30 44%, #D90F0A 100%)',
+    topBevel: '#FFD1CC',
+    leftBevel: '#FF5D52',
+    rightBevel: '#C40C08',
+    bottomBevel: '#8A0404',
+    outerGlow: 'rgba(255, 59, 48, 0.45)',
+  },
+  blue: {
+    faceBg: 'linear-gradient(145deg, #9ECEFF 0%, #3087FF 44%, #0E54DE 100%)',
+    topBevel: '#D4E9FF',
+    leftBevel: '#59A5FF',
+    rightBevel: '#0D46C4',
+    bottomBevel: '#062B8A',
+    outerGlow: 'rgba(48, 135, 255, 0.42)',
+  },
+  orange: {
+    faceBg: 'linear-gradient(145deg, #FFD194 0%, #FF8E1F 44%, #E65A00 100%)',
+    topBevel: '#FFE8C4',
+    leftBevel: '#FFA138',
+    rightBevel: '#CC4800',
+    bottomBevel: '#912D00',
+    outerGlow: 'rgba(255, 142, 31, 0.45)',
+  },
+  violet: {
+    faceBg: 'linear-gradient(145deg, #F0B8FF 0%, #C652FF 44%, #951CE6 100%)',
+    topBevel: '#F8DEFF',
+    leftBevel: '#D673FF',
+    rightBevel: '#7D17C9',
+    bottomBevel: '#520991',
+    outerGlow: 'rgba(198, 82, 255, 0.45)',
+  },
 };
 
 export const BlockCell = memo(function BlockCell({
@@ -55,41 +94,117 @@ export const BlockCell = memo(function BlockCell({
   ghostColor = null,
   willClearHighlight = false,
   clearing = false,
+  compact = false,
+  whiteOutline = null,
+  starburst = false,
   sizeClass = 'h-full w-full',
 }: BlockCellProps) {
   if (clearing && color) {
+    const c = BLOCK_COLORS[color];
     return (
       <div
-        className={`${sizeClass} rounded-[6px] ${CLEAR_GLOW_CLASSES[color]} animate-clear-cell`}
-      />
+        style={{
+          background: `radial-gradient(circle, #ffffff 0%, ${c.glow} 42%, ${c.bg} 100%)`,
+          border: '2px solid #ffffff',
+          boxShadow: `0 0 14px rgba(${c.rgb}, 0.95)`,
+        }}
+        className={`${sizeClass} relative rounded-[5px] animate-bjj-clear`}
+      >
+        <span className="pointer-events-none absolute inset-[18%] rounded-[3px] bg-white/90" />
+      </div>
     );
   }
 
   if (color) {
+    const j = JEWEL_STYLES[color];
+    const c = BLOCK_COLORS[color];
+    const bevelPx = compact ? '2.5px' : '5px';
+
     return (
       <div
-        className={`${sizeClass} relative flex items-center justify-center rounded-[6px] ${FILLED_CLASSES[color]} ${
-          willClearHighlight ? 'ring-2 ring-yellow-200 brightness-125' : ''
-        }`}
+        style={{
+          background: j.faceBg,
+          borderStyle: 'solid',
+          borderWidth: bevelPx,
+          borderTopColor: j.topBevel,
+          borderLeftColor: j.leftBevel,
+          borderRightColor: j.rightBevel,
+          borderBottomColor: j.bottomBevel,
+          boxShadow: compact
+            ? 'inset 0 1px 0 rgba(255,255,255,0.65)'
+            : `inset 0 1px 0 rgba(255,255,255,0.8), inset 1px 0 0 rgba(255,255,255,0.45), 0 0 7px ${j.outerGlow}`,
+        }}
+        className={`${sizeClass} relative ${
+          compact ? 'rounded-[3px]' : 'rounded-[4px]'
+        } ${willClearHighlight ? 'ring-2 ring-white brightness-125' : ''}`}
       >
+        {/* Crisp upper-left diagonal crystal reflection clipped to inner face */}
         <span
-          className={`pointer-events-none h-[36%] w-[36%] rounded-full border ${INNER_PIP_CLASSES[color]}`}
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0.14) 44%, rgba(255,255,255,0) 48%)',
+          }}
         />
+
+        {/* Sparkling corner glint */}
+        {!compact ? (
+          <span className="pointer-events-none absolute top-[2px] left-[2px] h-[5px] w-[5px] rounded-full bg-white shadow-[0_0_4px_#fff] animate-jewel-glint" />
+        ) : (
+          <span className="pointer-events-none absolute top-[1px] left-[1px] h-[2.5px] w-[2.5px] rounded-full bg-white/90" />
+        )}
+
+        {/* Crisp white outer contour on exposed active piece edges */}
+        {whiteOutline && (
+          <span
+            className={`pointer-events-none absolute z-10 rounded-[5px] ${
+              compact ? '-inset-[4px]' : '-inset-[6.5px]'
+            }`}
+            style={{
+              borderTop: whiteOutline.top ? '2.5px solid #ffffff' : undefined,
+              borderRight: whiteOutline.right ? '2.5px solid #ffffff' : undefined,
+              borderBottom: whiteOutline.bottom ? '2.5px solid #ffffff' : undefined,
+              borderLeft: whiteOutline.left ? '2.5px solid #ffffff' : undefined,
+            }}
+          />
+        )}
+
+        {/* Color-matched 4-point starburst flare (✦) */}
+        {starburst && (
+          <span className="pointer-events-none absolute -top-[7px] -right-[7px] z-20 flex h-5 w-5 items-center justify-center">
+            <span className="absolute h-[2px] w-full rounded-full bg-gradient-to-r from-transparent via-white to-transparent" />
+            <span className="absolute h-full w-[2px] rounded-full bg-gradient-to-b from-transparent via-white to-transparent" />
+            <span
+              className="h-2 w-2 rounded-full bg-white"
+              style={{
+                boxShadow: `0 0 8px #ffffff, 0 0 14px rgba(${c.rgb}, 0.95)`,
+              }}
+            />
+          </span>
+        )}
       </div>
     );
   }
 
   if (ghostColor) {
+    const gc = BLOCK_COLORS[ghostColor];
     return (
       <div
-        className={`${sizeClass} rounded-[6px] ${GHOST_CLASSES[ghostColor]}`}
+        style={{
+          backgroundColor: `rgba(${gc.rgb}, 0.22)`,
+          border: `2px solid ${gc.glow}`,
+          boxShadow: `inset 0 0 10px rgba(${gc.rgb}, 0.55)`,
+        }}
+        className={`${sizeClass} ${compact ? 'rounded-[3px]' : 'rounded-[4px]'}`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} rounded-[6px] bg-[#18274F]/95 border-t border-t-[#0E1833] border-b border-b-blue-800/35`}
+      className={`${sizeClass} ${
+        compact ? 'rounded-[3px]' : 'rounded-[5px]'
+      } bg-[#16254E]/95 border-t-[2px] border-t-[#091129] border-l border-l-[#0B1533] border-b border-b-sky-400/15 border-r border-r-sky-400/10`}
     />
   );
 });

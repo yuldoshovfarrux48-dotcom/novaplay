@@ -1,0 +1,30 @@
+{
+  "id": "1.1.0",
+  "title": {
+    "uz": "NovaPlay yangilandi!",
+    "ru": "NovaPlay обновлён!",
+    "en": "NovaPlay Updated!"
+  },
+  "subtitle": {
+    "uz": "Yangi imkoniyatlar tayyor",
+    "ru": "Новые улучшения уже в игре",
+    "en": "Fresh improvements are live"
+  },
+  "items": {
+    "uz": [
+      "3D teshikchali yangi yorqin blok dizayni",
+      "Har bosqichda o‘zgaruvchi jonli kosmik orqa fon",
+      "Aqlli Podskazka va Ikkinchi Imkoniyat tizimi"
+    ],
+    "ru": [
+      "Новый объёмный дизайн блоков с 3D-углублением",
+      "Живой динамический фон, меняющийся с уровнями",
+      "Умная подсказка и Второй Шанс перед проигрышем"
+    ],
+    "en": [
+      "New tactile 3D blocks with recessed center sockets",
+      "Dynamic cosmic background that evolves as you level up",
+      "Smarter lookahead Hints and Second Chance rescue"
+    ]
+  }
+}

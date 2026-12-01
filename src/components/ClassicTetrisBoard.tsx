@@ -55,6 +55,7 @@ interface ClassicTetrisBoardProps {
   status: GameStatus;
   lang: Language;
   bestScore: number;
+  bonusStartingHints?: number;
   audio: PuzzleAudio;
   resetSignal: number;
   onGameOver: (summary: GameEndSummary) => void;
@@ -92,7 +93,7 @@ function MiniTetromino({ type }: { type: TetrominoType | null }) {
       {def.matrix.map((rowArr, r) =>
         rowArr.map((v, c) => (
           <div key={`${r}-${c}`} className="h-[11px] w-[11px]">
-            {v ? <BlockCell color={def.color} /> : null}
+            {v ? <BlockCell color={def.color} compact /> : null}
           </div>
         ))
       )}
@@ -104,6 +105,7 @@ export function ClassicTetrisBoard({
   status,
   lang,
   bestScore,
+  bonusStartingHints = 0,
   audio,
   resetSignal,
   onGameOver,
@@ -118,11 +120,13 @@ export function ClassicTetrisBoard({
   const [score, setScore] = useState(0);
   const [lines, setLines] = useState(0);
   const [level, setLevel] = useState(1);
-  const [hints, setHints] = useState(3);
+  const [hints, setHints] = useState(() => 3 + bonusStartingHints);
   const [adModalOpen, setAdModalOpen] = useState(false);
   const adModalOpenRef = useRef(false);
   adModalOpenRef.current = adModalOpen;
-  const [praiseWord, setPraiseWord] = useState<{ text: string; key: number } | null>(null);
+  const [praiseWord, setPraiseWord] = useState<{ text: string; sub?: string; key: number } | null>(
+    null
+  );
 
   const stateRef = useRef({
     board: createEmptyBoard(),
@@ -133,6 +137,7 @@ export function ClassicTetrisBoard({
     score: 0,
     lines: 0,
     level: 1,
+    streak: 0,
     clearingRows: [] as number[],
     clearAnimTimer: 0,
     dropAccumulator: 0,
@@ -178,6 +183,7 @@ export function ClassicTetrisBoard({
       score: 0,
       lines: 0,
       level: 1,
+      streak: 0,
       clearingRows: [],
       clearAnimTimer: 0,
       dropAccumulator: 0,
@@ -186,12 +192,12 @@ export function ClassicTetrisBoard({
       dirty: true,
     };
 
-    setHints(3);
+    setHints(3 + bonusStartingHints);
     setAdModalOpen(false);
     setPraiseWord(null);
     syncSidebarUi();
     onScoreChange(0, 0, 1);
-  }, [resetSignal, onScoreChange, syncSidebarUi]);
+  }, [resetSignal, bonusStartingHints, onScoreChange, syncSidebarUi]);
 
   const triggerGameOver = useCallback(() => {
     const s = stateRef.current;
@@ -277,15 +283,21 @@ export function ClassicTetrisBoard({
       }
 
       const lineScores = [0, 100, 300, 500, 800];
-      const gained = (lineScores[fullRows.length] || 800) * s.level;
+      s.streak += 1;
+      const streakBonus = s.streak >= 2 ? 50 * s.streak * s.level : 0;
+      const gained = (lineScores[fullRows.length] || 800) * s.level + streakBonus;
       const nextLines = s.lines + fullRows.length;
       const nextLevel = Math.floor(nextLines / 10) + 1;
+      const earnedHint = fullRows.length >= 4 || (s.streak >= 3 && s.streak % 3 === 0);
 
       s.score += gained;
+      if (earnedHint) {
+        setHints((h) => h + 1);
+      }
       if (nextLevel > s.level) {
         audio.playLevelUp();
       } else {
-        audio.playClear(fullRows.length);
+        audio.playClear(fullRows.length, s.streak);
       }
       s.lines = nextLines;
       s.level = nextLevel;
@@ -296,11 +308,16 @@ export function ClassicTetrisBoard({
       const words = t.praiseWords;
       const w = words[(praiseCounterRef.current + fullRows.length - 1) % words.length];
       praiseCounterRef.current += 1;
-      setPraiseWord({ text: `${w} +${gained}`, key: Date.now() });
+      setPraiseWord({
+        text: `${w} +${gained}`,
+        sub: earnedHint ? t.bonusHintEarned : s.streak >= 2 ? `${t.comboWord} ${s.streak}×` : undefined,
+        key: Date.now(),
+      });
 
       syncSidebarUi();
       onScoreChange(s.score, s.lines, s.level);
     } else {
+      s.streak = 0;
       audio.playPlace();
       const { type, nextBag } = pullNextType(s.bag);
       s.bag = nextBag;
@@ -353,23 +370,18 @@ export function ClassicTetrisBoard({
     if (status !== 'PLAYING' || !s.active || s.clearingRows.length > 0) return;
     if (isValidTetrisPos(s.board, s.active.matrix, s.active.row + 1, s.active.col)) {
       s.active.row += 1;
-      s.score += 1;
       s.dropAccumulator = 0;
       s.dirty = true;
-      setScore(s.score);
-      onScoreChange(s.score, s.lines, s.level);
     } else {
       lockActivePiece();
     }
-  }, [lockActivePiece, onScoreChange, status]);
+  }, [lockActivePiece, status]);
 
   const hardDrop = useCallback(() => {
     const s = stateRef.current;
     if (status !== 'PLAYING' || !s.active || s.clearingRows.length > 0) return;
     const ghostRow = getGhostRow(s.board, s.active.matrix, s.active.row, s.active.col);
-    const dropped = Math.max(0, ghostRow - s.active.row);
     s.active.row = ghostRow;
-    s.score += dropped * 2;
     s.dropAccumulator = 0;
     lockActivePiece();
   }, [lockActivePiece, status]);
@@ -452,21 +464,24 @@ export function ClassicTetrisBoard({
       const bx = x + pad;
       const by = y + pad;
       const bs = size - pad * 2;
-      const rad = Math.max(2, bs * 0.18);
+      const rad = Math.max(1.5, bs * 0.12);
 
       const c = BLOCK_COLORS[colorKey];
       if (isClearing) {
-        ctx.fillStyle = c.top;
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bs, bs, rad);
-        ctx.fill();
-        return;
-      }
-
-      if (isGhost) {
-        ctx.fillStyle = c.ghost;
-        ctx.strokeStyle = c.ring;
-        ctx.lineWidth = Math.max(1, bs * 0.07);
+        const flashGrad = ctx.createRadialGradient(
+          bx + bs * 0.5,
+          by + bs * 0.5,
+          bs * 0.08,
+          bx + bs * 0.5,
+          by + bs * 0.5,
+          bs * 0.72
+        );
+        flashGrad.addColorStop(0, '#FFFFFF');
+        flashGrad.addColorStop(0.42, c.glow);
+        flashGrad.addColorStop(1, c.bg);
+        ctx.fillStyle = flashGrad;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(1.5, bs * 0.08);
         ctx.beginPath();
         ctx.roundRect(bx, by, bs, bs, rad);
         ctx.fill();
@@ -474,23 +489,88 @@ export function ClassicTetrisBoard({
         return;
       }
 
-      ctx.fillStyle = c.bg;
+      if (isGhost) {
+        ctx.fillStyle = `rgba(${c.rgb}, 0.22)`;
+        ctx.strokeStyle = c.glow;
+        ctx.lineWidth = Math.max(1.8, bs * 0.09);
+        ctx.beginPath();
+        ctx.roundRect(bx + 0.5, by + 0.5, bs - 1, bs - 1, rad);
+        ctx.fill();
+        ctx.stroke();
+        return;
+      }
+
+      const bevel = Math.max(2.5, bs * 0.16);
+      const ix = bx + bevel;
+      const iy = by + bevel;
+      const is = bs - bevel * 2;
+
+      // Clip outer crisp jewel shape
+      ctx.save();
       ctx.beginPath();
       ctx.roundRect(bx, by, bs, bs, rad);
-      ctx.fill();
+      ctx.clip();
 
+      // 4 mitered 3D bevel trapezoids
       ctx.fillStyle = c.top;
-      ctx.fillRect(bx + 2, by + 1, bs - 4, Math.max(2, bs * 0.14));
-      ctx.fillStyle = c.bottom;
-      ctx.fillRect(bx + 2, by + bs - Math.max(2, bs * 0.14) - 1, bs - 4, Math.max(2, bs * 0.14));
-
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
       ctx.beginPath();
-      ctx.arc(bx + bs / 2, by + bs / 2, bs * 0.18, 0, Math.PI * 2);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + bs, by);
+      ctx.lineTo(ix + is, iy);
+      ctx.lineTo(ix, iy);
+      ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = Math.max(1, bs * 0.05);
-      ctx.stroke();
+
+      ctx.fillStyle = c.left;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(ix, iy);
+      ctx.lineTo(ix, iy + is);
+      ctx.lineTo(bx, by + bs);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = c.right;
+      ctx.beginPath();
+      ctx.moveTo(bx + bs, by);
+      ctx.lineTo(bx + bs, by + bs);
+      ctx.lineTo(ix + is, iy + is);
+      ctx.lineTo(ix + is, iy);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = c.bottom;
+      ctx.beginPath();
+      ctx.moveTo(bx, by + bs);
+      ctx.lineTo(ix, iy + is);
+      ctx.lineTo(ix + is, iy + is);
+      ctx.lineTo(bx + bs, by + bs);
+      ctx.closePath();
+      ctx.fill();
+
+      // Luminous inner crystal face
+      const faceGrad = ctx.createLinearGradient(ix, iy, ix + is, iy + is);
+      faceGrad.addColorStop(0, c.glow);
+      faceGrad.addColorStop(0.45, c.bg);
+      faceGrad.addColorStop(1, c.right);
+      ctx.fillStyle = faceGrad;
+      ctx.fillRect(ix, iy, is, is);
+
+      // Diagonal crystal sheen + upper-left sparkle dot
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      ctx.beginPath();
+      ctx.moveTo(ix, iy);
+      ctx.lineTo(ix + is * 0.85, iy);
+      ctx.lineTo(ix, iy + is * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(ix + Math.max(2, is * 0.16), iy + Math.max(2, is * 0.16), Math.max(1.4, bs * 0.07), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     };
 
     const renderFrame = () => {
@@ -519,6 +599,21 @@ export function ClassicTetrisBoard({
             drawBlock(c * cellW, r * cellH, cellW, col, false, isClearing);
           }
         }
+        if (isClearing) {
+          ctx.save();
+          const beam = ctx.createLinearGradient(0, r * cellH, cw, r * cellH);
+          for (let c = 0; c < COLS; c++) {
+            const colKey = s.board[r][c];
+            if (colKey) {
+              beam.addColorStop(c / (COLS - 1), `rgba(${BLOCK_COLORS[colKey].rgb}, 0.85)`);
+            }
+          }
+          ctx.fillStyle = beam;
+          ctx.fillRect(0, r * cellH + 1, cw, cellH - 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+          ctx.fillRect(0, r * cellH + cellH * 0.34, cw, cellH * 0.32);
+          ctx.restore();
+        }
       }
 
       // Draw Hint Golden Outline if active
@@ -544,10 +639,12 @@ export function ClassicTetrisBoard({
       }
 
       if (s.active) {
-        const ghostR = getGhostRow(s.board, s.active.matrix, s.active.row, s.active.col);
-        for (let r = 0; r < s.active.matrix.length; r++) {
-          for (let c = 0; c < s.active.matrix[r].length; c++) {
-            if (!s.active.matrix[r][c]) continue;
+        const nowSec = performance.now() * 0.001;
+        const mat = s.active.matrix;
+        const ghostR = getGhostRow(s.board, mat, s.active.row, s.active.col);
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
             const gr = ghostR + r;
             const gc = s.active.col + c;
             if (gr >= 0 && gr < ROWS && gc >= 0 && gc < COLS) {
@@ -555,27 +652,141 @@ export function ClassicTetrisBoard({
             }
           }
         }
-        for (let r = 0; r < s.active.matrix.length; r++) {
-          for (let c = 0; c < s.active.matrix[r].length; c++) {
-            if (!s.active.matrix[r][c]) continue;
+
+        // Upward piece-colored glowing aura beams & twinkling 4-point stars above active falling blocks
+        const activePalette = BLOCK_COLORS[s.active.color];
+        ctx.save();
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
+            const isTopEdge = r === 0 || !mat[r - 1][c];
+            if (!isTopEdge) continue;
+            const ar = s.active.row + r;
+            const ac = s.active.col + c;
+            if (ar < 0 || ac < 0 || ac >= COLS) continue;
+
+            const bx = ac * cellW + 2;
+            const by = ar * cellH;
+            const bw = cellW - 4;
+            const beamH = cellH * 1.45;
+
+            const beamGrad = ctx.createLinearGradient(bx, by, bx, by - beamH);
+            beamGrad.addColorStop(0, `rgba(${activePalette.rgb}, 0.82)`);
+            beamGrad.addColorStop(0.5, `rgba(${activePalette.rgb}, 0.34)`);
+            beamGrad.addColorStop(1, `rgba(${activePalette.rgb}, 0)`);
+            ctx.fillStyle = beamGrad;
+            ctx.fillRect(bx, by - beamH, bw, beamH);
+
+            // Twinkling 4-point stars floating inside the piece-colored beam
+            const phase = (nowSec * 1.5 + c * 0.37) % 1;
+            const starX = bx + bw * (0.28 + ((c * 0.31) % 0.45));
+            const starY = by - beamH * (0.25 + phase * 0.65);
+            const starSize = Math.max(2.5, cellW * 0.14);
+            ctx.globalAlpha = Math.sin(phase * Math.PI);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.moveTo(starX, starY - starSize);
+            ctx.lineTo(starX + starSize * 0.28, starY - starSize * 0.28);
+            ctx.lineTo(starX + starSize, starY);
+            ctx.lineTo(starX + starSize * 0.28, starY + starSize * 0.28);
+            ctx.lineTo(starX, starY + starSize);
+            ctx.lineTo(starX - starSize * 0.28, starY + starSize * 0.28);
+            ctx.lineTo(starX - starSize, starY);
+            ctx.lineTo(starX - starSize * 0.28, starY - starSize * 0.28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+        ctx.restore();
+
+        let topRightCell: { x: number; y: number } | null = null;
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
             const ar = s.active.row + r;
             const ac = s.active.col + c;
             if (ar >= 0 && ar < ROWS && ac >= 0 && ac < COLS) {
               drawBlock(ac * cellW, ar * cellH, cellW, s.active.color, false, false);
+              if (!topRightCell) {
+                let rightmost = true;
+                for (let cc = c + 1; cc < mat[r].length; cc++) {
+                  if (mat[r][cc]) {
+                    rightmost = false;
+                    break;
+                  }
+                }
+                if (rightmost) {
+                  topRightCell = { x: (ac + 1) * cellW - 2, y: ar * cellH + 2 };
+                }
+              }
             }
           }
         }
+
+        // Crisp white outer silhouette around exposed perimeter edges + corner starburst
+        ctx.save();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = Math.max(2, cellW * 0.085);
+        ctx.lineCap = 'round';
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
+            const ar = s.active.row + r;
+            const ac = s.active.col + c;
+            if (ar < 0 || ar >= ROWS || ac < 0 || ac >= COLS) continue;
+
+            const x0 = ac * cellW + 1;
+            const y0 = ar * cellH + 1;
+            const x1 = (ac + 1) * cellW - 1;
+            const y1 = (ar + 1) * cellH - 1;
+
+            ctx.beginPath();
+            if (r === 0 || !mat[r - 1][c]) {
+              ctx.moveTo(x0, y0);
+              ctx.lineTo(x1, y0);
+            }
+            if (r === mat.length - 1 || !mat[r + 1][c]) {
+              ctx.moveTo(x0, y1);
+              ctx.lineTo(x1, y1);
+            }
+            if (c === 0 || !mat[r][c - 1]) {
+              ctx.moveTo(x0, y0);
+              ctx.lineTo(x0, y1);
+            }
+            if (c === mat[r].length - 1 || !mat[r][c + 1]) {
+              ctx.moveTo(x1, y0);
+              ctx.lineTo(x1, y1);
+            }
+            ctx.stroke();
+          }
+        }
+
+        if (topRightCell) {
+          const flSize = Math.max(5, cellW * 0.28);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(topRightCell.x, topRightCell.y - flSize);
+          ctx.lineTo(topRightCell.x + flSize * 0.2, topRightCell.y - flSize * 0.2);
+          ctx.lineTo(topRightCell.x + flSize, topRightCell.y);
+          ctx.lineTo(topRightCell.x + flSize * 0.2, topRightCell.y + flSize * 0.2);
+          ctx.lineTo(topRightCell.x, topRightCell.y + flSize);
+          ctx.lineTo(topRightCell.x - flSize * 0.2, topRightCell.y + flSize * 0.2);
+          ctx.lineTo(topRightCell.x - flSize, topRightCell.y);
+          ctx.lineTo(topRightCell.x - flSize * 0.2, topRightCell.y - flSize * 0.2);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
-      // Draw color-matched vanishing sparks
+      // Draw color-matched flying crystal shards
       if (s.particles.length > 0) {
         ctx.save();
         for (const p of s.particles) {
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
         }
         ctx.restore();
       }
@@ -634,6 +845,9 @@ export function ClassicTetrisBoard({
             } else {
               lockActivePiece();
             }
+          } else {
+            // Smooth ~24fps star twinkle above active falling piece without extra layout overhead
+            s.dirty = Math.floor((now - dt * 1000) / 42) !== Math.floor(now / 42) || s.dirty;
           }
         }
       }
@@ -847,11 +1061,16 @@ export function ClassicTetrisBoard({
           {praiseWord && (
             <div
               key={praiseWord.key}
-              className="pointer-events-none absolute inset-x-0 top-1/3 flex justify-center animate-praise-pop"
+              className="pointer-events-none absolute inset-x-0 top-1/3 flex flex-col items-center justify-center animate-praise-pop"
             >
-              <span className="font-display text-2xl font-black text-yellow-300 drop-shadow-[0_3px_0_rgba(15,23,42,0.95)]">
+              <span className="font-display text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-white to-sky-200 drop-shadow-[0_3px_0_rgba(15,23,42,0.95)]">
                 {praiseWord.text}
               </span>
+              {praiseWord.sub && (
+                <span className="mt-0.5 rounded-full bg-amber-400/90 px-2.5 py-0.5 font-display text-xs font-extrabold text-slate-950 shadow">
+                  {praiseWord.sub}
+                </span>
+              )}
             </div>
           )}
         </div>
