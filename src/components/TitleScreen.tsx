@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { TRANSLATIONS } from '../puzzle/i18n';
 import { GameMode, HighScores, Language } from '../puzzle/types';
 import { BlockCell } from './BlockCell';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface TitleScreenProps {
   lang: Language;
@@ -22,7 +23,6 @@ interface TitleScreenProps {
 const LANG_OPTIONS: { code: Language; label: string }[] = [
   { code: 'ru', label: 'RU' },
   { code: 'en', label: 'EN' },
-  { code: 'uz', label: 'UZ' },
 ];
 
 export function TitleScreen({
@@ -54,15 +54,15 @@ export function TitleScreen({
   }, [onStart]);
 
   return (
-    <div className="relative flex h-dvh w-screen flex-col justify-between overflow-y-auto overflow-x-hidden px-4 pt-safe pb-safe sm:px-8">
-      {/* Top Utility Header: Daily Streak + Language (RU/EN/UZ) + Music + SFX */}
-      <header className="relative z-20 flex items-center justify-between gap-2 pt-2">
-        <div className="relative">
+    <div className="relative flex h-dvh w-screen flex-col justify-between overflow-y-auto overflow-x-hidden px-3 pt-safe pb-safe sm:px-8">
+      {/* Top Utility Header: Daily Streak + Language (RU/EN) + Music + SFX (always visible on phone, tablet, laptop & desktop) */}
+      <header className="relative z-20 mx-auto flex w-full max-w-5xl items-center justify-between gap-1.5 sm:gap-2 pt-2">
+        <div className="relative min-w-0 shrink-0">
           <button
             type="button"
             onClick={() => setShowStreakInfo((v) => !v)}
             aria-label={t.streakTooltip}
-            className="flex h-10 items-center gap-1.5 rounded-xl border border-amber-400/40 bg-[#131E3A]/85 px-2.5 text-xs font-bold text-amber-300 transition-colors hover:border-amber-300/70 cursor-pointer"
+            className="flex h-9 sm:h-10 items-center gap-1 sm:gap-1.5 rounded-xl border border-amber-400/40 bg-[#131E3A]/85 px-2 sm:px-2.5 text-[11px] sm:text-xs font-bold text-amber-300 transition-colors hover:border-amber-300/70 cursor-pointer"
           >
             <Flame className="h-3.5 w-3.5 fill-amber-400 text-orange-400 shrink-0" />
             <span className="tabular-nums">{streakDays}</span>
@@ -74,21 +74,21 @@ export function TitleScreen({
             <button
               type="button"
               onClick={() => setShowStreakInfo(false)}
-              className="absolute left-0 top-12 z-30 w-56 rounded-xl border border-amber-300/50 bg-[#0F172A]/95 px-3 py-2 text-left text-[11px] font-semibold leading-snug text-amber-100 shadow-lg cursor-pointer"
+              className="absolute left-0 top-11 sm:top-12 z-30 w-56 rounded-xl border border-amber-300/50 bg-[#0F172A]/95 px-3 py-2 text-left text-[11px] font-semibold leading-snug text-amber-100 shadow-lg cursor-pointer"
             >
               {t.streakTooltip}
             </button>
           )}
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
-          <div className="flex items-center rounded-xl border border-white/20 bg-[#131E3A]/80 p-1">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center rounded-xl border border-white/20 bg-[#131E3A]/80 p-0.5 sm:p-1">
             {LANG_OPTIONS.map((opt) => (
               <button
                 key={opt.code}
                 type="button"
                 onClick={() => onSelectLang(opt.code)}
-                className={`h-9 px-2.5 rounded-lg text-xs font-bold tracking-wider transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                className={`h-8 px-2 sm:px-2.5 rounded-lg text-[11px] sm:text-xs font-bold tracking-wider transition-colors duration-150 whitespace-nowrap cursor-pointer ${
                   lang === opt.code
                     ? 'bg-yellow-400 text-[#0F172A]'
                     : 'text-blue-100 hover:text-white'
@@ -103,7 +103,8 @@ export function TitleScreen({
             type="button"
             onClick={onToggleMusic}
             aria-label={t.musicLabel}
-            className={`flex h-11 w-11 items-center justify-center rounded-xl border transition-colors duration-150 shrink-0 cursor-pointer ${
+            title={t.musicLabel}
+            className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border transition-colors duration-150 shrink-0 cursor-pointer ${
               musicOn
                 ? 'border-yellow-400/50 bg-[#131E3A]/85 text-yellow-300'
                 : 'border-white/20 bg-[#131E3A]/60 text-slate-400'
@@ -116,7 +117,8 @@ export function TitleScreen({
             type="button"
             onClick={onToggleSfx}
             aria-label={t.sfxLabel}
-            className={`flex h-11 w-11 items-center justify-center rounded-xl border transition-colors duration-150 shrink-0 cursor-pointer ${
+            title={t.sfxLabel}
+            className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border transition-colors duration-150 shrink-0 cursor-pointer ${
               sfxOn
                 ? 'border-sky-300/50 bg-[#131E3A]/85 text-sky-300'
                 : 'border-white/20 bg-[#131E3A]/60 text-slate-400'
@@ -127,19 +129,24 @@ export function TitleScreen({
         </div>
       </header>
 
-      {/* Center Stage: Block-Blast Style Colorful Title Lockup + 3 Mode Cards */}
+      {/* Center Stage: Colorful Nova Block Title Lockup + 3 Mode Cards */}
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center justify-center my-auto py-2">
         <div className="relative flex flex-col items-center">
           <Crown className="h-7 w-7 sm:h-8 sm:w-8 fill-yellow-400 text-yellow-200 drop-shadow-[0_2px_0_rgba(15,23,42,0.7)] mb-1" />
-          <h1 className="font-display text-4xl sm:text-6xl font-black tracking-tight text-center drop-shadow-[0_5px_0_rgba(15,23,42,0.55)]">
-            <span className="text-yellow-300">N</span>
-            <span className="text-sky-300">o</span>
-            <span className="text-red-400">v</span>
-            <span className="text-emerald-300">a</span>
-            <span className="text-white">P</span>
-            <span className="text-orange-300">l</span>
-            <span className="text-purple-300">a</span>
-            <span className="text-yellow-300">y</span>
+          <h1 className="font-display text-4xl sm:text-6xl font-black tracking-tight text-center drop-shadow-[0_5px_0_rgba(15,23,42,0.55)] flex items-center gap-2 sm:gap-3">
+            <span>
+              <span className="text-yellow-300">N</span>
+              <span className="text-sky-300">o</span>
+              <span className="text-red-400">v</span>
+              <span className="text-emerald-300">a</span>
+            </span>
+            <span>
+              <span className="text-white">B</span>
+              <span className="text-orange-300">l</span>
+              <span className="text-purple-300">o</span>
+              <span className="text-sky-300">c</span>
+              <span className="text-yellow-300">k</span>
+            </span>
           </h1>
         </div>
 
@@ -325,23 +332,24 @@ export function TitleScreen({
           </button>
         </div>
 
-        {/* Vibrant Green Play CTA matching Block Blast screenshot */}
-        <button
-          type="button"
-          onClick={() => onStart()}
-          className="mt-5 sm:mt-7 h-12 sm:h-14 w-full sm:w-auto sm:min-w-[260px] rounded-2xl border-b-4 border-emerald-700 bg-emerald-500 px-8 font-display text-lg font-extrabold tracking-wide text-white shadow-lg hover:bg-emerald-400 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
-        >
-          {t.startGame}
-        </button>
+        {/* Play + Install Actions */}
+        <div className="mt-5 sm:mt-7 flex w-full flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => onStart()}
+            className="h-12 sm:h-14 w-full sm:w-auto sm:min-w-[240px] rounded-2xl border-b-4 border-emerald-700 bg-emerald-500 px-8 font-display text-lg font-extrabold tracking-wide text-white shadow-lg hover:bg-emerald-400 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
+          >
+            {t.startGame}
+          </button>
+
+          <PWAInstallButton lang={lang} />
+        </div>
       </div>
 
-      {/* Subtle Bottom Hint + NovaPlay Attribution */}
-      <footer className="relative z-10 flex flex-col items-center gap-1 pb-1 text-center">
+      {/* Subtle Bottom Hint */}
+      <footer className="relative z-10 flex flex-col items-center gap-1 pb-2 text-center">
         <p className="text-[11px] sm:text-xs text-blue-100/75">
           {selectedMode === 'classic_tetris' ? t.tetrisHintDesktop : t.puzzleHint}
-        </p>
-        <p className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-yellow-300/85">
-          Powered by NovaPlay
         </p>
       </footer>
     </div>

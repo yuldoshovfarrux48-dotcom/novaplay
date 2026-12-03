@@ -15,16 +15,18 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'NovaPlay: Block Puzzle',
-          short_name: 'NovaPlay',
-          description: 'Красочная блочная головоломка с уровнями и тетрисом для всех устройств.',
+          name: 'Nova Block: Block Puzzle & Tetris',
+          short_name: 'Nova Block',
+          description: 'Nova Block — красочная головоломка из блоков 8×8, уровни и классический тетрис для всех устройств.',
           theme_color: '#172554',
           background_color: '#172554',
           display: 'standalone',
+          display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
           orientation: 'any',
           start_url: '/',
           scope: '/',
-          categories: ['games', 'puzzle'],
+          prefer_related_applications: false,
+          categories: ['games', 'puzzle', 'entertainment'],
           icons: [
             {
               src: '/pwa-192x192.png',
@@ -50,7 +52,10 @@ export default defineConfig(() => {
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/api\//],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest}'],
+          globIgnores: ['**/assets/aistudio/**', '**/store-assets/**'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

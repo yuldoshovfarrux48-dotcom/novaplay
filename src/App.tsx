@@ -36,7 +36,7 @@ import {
   Language,
 } from './puzzle/types';
 
-const LANG_CYCLE: Language[] = ['ru', 'en', 'uz'];
+const LANG_CYCLE: Language[] = ['ru', 'en'];
 
 export default function App() {
   const audioRef = useRef<PuzzleAudio | null>(null);
@@ -358,8 +358,8 @@ export default function App() {
       ) : (
         <>
           {/* Block-Blast Style Top Bar: Back + Crown Best (left), Big Score (center), Controls (right) */}
-          <header className="relative flex shrink-0 items-center justify-between gap-2 px-3 pt-safe pb-1 sm:px-6">
-            <div className="flex items-center gap-2">
+          <header className="relative mx-auto flex w-full max-w-5xl shrink-0 items-center justify-between gap-1.5 px-2.5 pt-safe pb-1 sm:px-6">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setStatus('TITLE')}
@@ -369,7 +369,7 @@ export default function App() {
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
-              <div className="flex items-center gap-1.5 font-mono font-bold tabular-nums text-yellow-300 text-sm sm:text-base">
+              <div className="flex items-center gap-1 sm:gap-1.5 font-mono font-bold tabular-nums text-yellow-300 text-xs sm:text-base">
                 <Crown className="h-4 w-4 sm:h-5 sm:w-5 fill-yellow-400 text-yellow-200 shrink-0" />
                 <span>{currentBest.toLocaleString()}</span>
                 {isBeatingRecord ? (
@@ -377,22 +377,22 @@ export default function App() {
                     {t.newBadge}
                   </span>
                 ) : pointsToRecord > 0 && pointsToRecord <= 120 ? (
-                  <span className="hidden xs:inline sm:inline rounded bg-amber-400/20 border border-amber-300/40 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-200">
+                  <span className="hidden sm:inline rounded bg-amber-400/20 border border-amber-300/40 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-200">
                     -{pointsToRecord}
                   </span>
                 ) : null}
               </div>
             </div>
 
-            <div className="font-display text-2xl sm:text-3xl font-black tabular-nums text-white drop-shadow-[0_3px_0_rgba(15,23,42,0.55)]">
+            <div className="font-display text-xl sm:text-3xl font-black tabular-nums text-white drop-shadow-[0_3px_0_rgba(15,23,42,0.55)] shrink-0">
               {liveScore.toLocaleString()}
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={handleCycleLang}
-                className="flex h-10 min-w-[40px] items-center justify-center rounded-xl border border-white/20 bg-[#131E3A]/85 px-2 text-xs font-bold text-white hover:border-white/50 transition-colors cursor-pointer"
+                className="flex h-9 sm:h-10 min-w-[34px] sm:min-w-[40px] items-center justify-center rounded-xl border border-white/20 bg-[#131E3A]/85 px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-white hover:border-white/50 transition-colors cursor-pointer"
               >
                 {lang.toUpperCase()}
               </button>
@@ -400,7 +400,8 @@ export default function App() {
                 type="button"
                 onClick={handleToggleMusic}
                 aria-label={t.musicLabel}
-                className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+                title={t.musicLabel}
+                className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                   musicOn
                     ? 'border-yellow-400/45 bg-[#131E3A]/85 text-yellow-300'
                     : 'border-white/20 bg-[#131E3A]/60 text-slate-400'
@@ -412,7 +413,8 @@ export default function App() {
                 type="button"
                 onClick={handleToggleSfx}
                 aria-label={t.sfxLabel}
-                className={`hidden sm:flex h-10 w-10 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+                title={t.sfxLabel}
+                className={`flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                   sfxOn
                     ? 'border-sky-300/45 bg-[#131E3A]/85 text-sky-300'
                     : 'border-white/20 bg-[#131E3A]/60 text-slate-400'
@@ -424,7 +426,8 @@ export default function App() {
                 type="button"
                 onClick={() => setStatus('PAUSED')}
                 aria-label={t.pausedTitle}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-[#131E3A]/85 text-white hover:border-white/50 transition-colors cursor-pointer"
+                title={t.pausedTitle}
+                className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-white/20 bg-[#131E3A]/85 text-white hover:border-white/50 transition-colors cursor-pointer"
               >
                 <Pause className="h-4 w-4" />
               </button>

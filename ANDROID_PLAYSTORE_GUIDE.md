@@ -1,49 +1,48 @@
-# NovaPlay — Noutbukka yuklash, USB orqali telefonda sinash va Play Market ga chiqazish qo'llanmasi
+# Nova Block Puzzle — Google Play Publishing Guide
 
-## 1. Loyihani noutbukka yuklab olish
-1. AI Studio yuqori o'ng burchagidagi **Download / Export** tugmasi orqali loyihani ZIP qilib noutbukingizga yuklab oling va papkaga oching.
-2. Noutbukda **Node.js (v20+)** va **Android Studio** o'rnatilgan bo'lsin.
-3. Terminal (CMD / PowerShell) da loyiha papkasiga kirib buyruqlarni bajaring:
+## (a) Create a Signing Key & Build Signed `.aab` Without Installing Android Studio
+
+Because AI Studio builds/previews the web workspace and does not host a cloud `.aab` compiler directly inside the browser, the easiest **zero-Android-Studio** way on a weak laptop is **GitHub Actions (free cloud build)**:
+
+1. **Export this project** from AI Studio (`Download / Export ZIP`) and upload/push it to a private **GitHub repository**.
+2. **Create your Upload Keystore once** (in GitHub Codespaces, Cloud Shell, or any terminal with Java `keytool`):
    ```bash
-   npm install
-   npm run build
-   npx cap add android
-   npx cap sync android
+   keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias novablock
    ```
-
-## 2. AdMob App ID ni AndroidManifest.xml ga qo'shish
-`android/app/src/main/AndroidManifest.xml` ichida `<application ...>` tegi ichiga quyidagini qo'shing (USB test uchun Google'ning rasmiy test App ID si keltirilgan):
-```xml
-<meta-data
-    android:name="com.google.android.gms.ads.APPLICATION_ID"
-    android:value="ca-app-pub-3940256099942544~3347511713" />
-```
-> Play Market ga chiqarishdan oldin yuqoridagi `APPLICATION_ID` ni o'zingizning AdMob App ID ingizga, `.env` faylidagi `VITE_ADMOB_REWARDED_ID` ni esa o'zingizning Rewarded Ad Unit ID ingizga almashtiring.
-
-## 3. Telefonga USB kabel orqali o'tkazib sinash
-1. Telefonda **Settings → About phone → Build number** ustiga 7 marta bosib **Developer options** ni yoqing va **USB debugging** ni faollashtiring.
-2. Telefonni USB kabel bilan noutbukka ulang (telefonda *Allow USB debugging* ni tasdiqlang).
-3. Noutbukda quyidagini ishga tushiring:
+   Encode it to Base64 so GitHub Actions can sign your `.aab` automatically:
    ```bash
-   npm run cap:open
+   base64 -w 0 upload-keystore.jks
    ```
-4. Android Studio ochilganda yuqoridagi **Run ▶** tugmasini bosing — o'yin to'g'ridan-to'g'ri telefoningizga o'rnatiladi!
-   - Yoki APK fayl olish uchun: **Build → Build Bundle(s) / APK(s) → Build APK(s)** ni tanlab, tayyor `app-debug.apk` faylni USB orqali telefonga tashlab o'rnatishingiz mumkin.
+   *(Keep `upload-keystore.jks` and its passwords safely backed up — Google Play requires the exact same key for all future updates!)*
+3. In your GitHub repository go to **Settings → Secrets and variables → Actions → New repository secret** and add 4 secrets:
+   - `ANDROID_KEYSTORE_BASE64` — the Base64 string from step 2
+   - `ANDROID_KEYSTORE_PASSWORD` — your keystore password
+   - `ANDROID_KEY_ALIAS` — `novablock`
+   - `ANDROID_KEY_PASSWORD` — your key password
+4. Open the **Actions** tab → **Build Android Release AAB & Debug APK** → **Run workflow**.
+5. When it finishes (~2 minutes), download **`nova-block-puzzle-release-aab`** (`app-release.aab`) ready for Google Play Console!
 
-## 4. Play Market ko‘rinishi (Ikonka va Banner tayyor!)
-Loyihada Play Market uchun professional 3D grafikalar tayyorlab qo‘yilgan:
-- **Ilova ikonkasi (512×512):** `public/store-assets/playstore-icon-512.png` (va `public/pwa-512x512.png`)
-- **Play Market asosiy banneri (Feature Graphic, 1024×500):** `public/store-assets/feature-graphic.png`
-Android Studio da `app` papkasiga o'ng tugma → **New → Image Asset** ga kirib `public/pwa-512x512.png` ni tanlasangiz, Android telefonda ham xuddi shunday 3D NovaPlay ikonkasi chiqadi.
+*(If you ever use Android Studio later, open the `android/` folder directly and run **Build → Generate Signed Bundle / APK → Android App Bundle**.)*
 
-## 5. Play Market ga joylash (.aab)
-1. `.env` faylida `VITE_ADMOB_REWARDED_ID="ca-app-pub-..."` ni yozing va `npm run cap:sync` bajaring.
-2. Android Studio da **Build → Generate Signed Bundle / APK → Android App Bundle (.aab)** orqali imzolangan `.aab` faylni yaratib Google Play Console ga yuklang, hamda **Store listing** bo‘limiga `public/store-assets/playstore-icon-512.png` va `public/store-assets/feature-graphic.png` rasmlarini qo‘shing.
-3. **MUHIM:** Keystore (`.jks`) faylingiz va parolini xavfsiz joyga saqlab qo‘ying! Keyingi barcha yangilanishlar (Update) faqat **xuddi o‘sha keystore** bilan imzolangan taqdirdagina Play Marketga yuklanadi.
+---
 
-## 6. Keyinchalik o‘yinga yangiliklar qo‘shish va yangilash (Update)
-O‘yinni Play Marketdan yuklab o‘ynayotgan foydalanuvchilar **Update** qilganda ularning rekordi va bosqichi o‘chib ketmaydi — avtomatik saqlanib qoladi! Yangi funksiya yoki bosqich qo‘shgandan keyin quyidagi 4 qadamni bajaring:
-1. `src/puzzle/appVersion.ts` faylida `APP_VERSION` ni oshiring (masalan `'1.1.0'` → `'1.2.0'`) va `RELEASE_NOTES` ro‘yxatiga yangiliklarni yozib qo‘ying — foydalanuvchi yangilagan zahoti unga «Yangiliklar» oynasi ko‘rinadi.
-2. `android/app/build.gradle` faylida **`versionCode`** ni har safar +1 ga oshiring (masalan `1` → `2` → `3`) va **`versionName`** ni `"1.2.0"` ga o‘zgartiring.
-3. Terminalda `npm run cap:sync` buyrug‘ini bering.
-4. Android Studio da o‘sha eski keystore bilan yangi `.aab` fayl yasab Google Play Console → **Production → Create new release** ga yuklang. Play Market o‘yinchilarga avtomatik yangilanish yuboradi!
+## (b) Replace Test AdMob IDs & Privacy Policy URL Before Publishing
+
+1. **All AdMob IDs live in ONE file:**  
+   `android/app/src/main/java/com/novaplaygame/novablockpuzzle/ads/AdConfig.kt`
+   - Replace `ADMOB_APP_ID` with your real AdMob App ID (Gradle automatically copies it into `AndroidManifest.xml`).
+   - Replace `BANNER_AD_UNIT_ID` with your real Banner Ad Unit ID.
+   - Replace `INTERSTITIAL_AD_UNIT_ID` with your real Interstitial Ad Unit ID.
+2. **Privacy Policy URL lives in ONE file:**  
+   `android/app/src/main/java/com/novaplaygame/novablockpuzzle/config/AppConstants.kt`
+   - Replace `PRIVACY_POLICY_URL = "https://example.com/privacy"` with your real Privacy Policy link.
+
+---
+
+## (c) Upload to Google Play Console
+
+1. Log in to **Google Play Console** → **Create app** → Name: **Nova Block Puzzle**, Free Game.
+2. Complete **App content** (Privacy policy URL, Data safety, Advertising ID = Yes, Target audience, Content rating PG).
+3. In **Store listing**, upload your 512×512 icon (`public/store-assets/playstore-icon-512.png`), feature graphic (`public/store-assets/feature-graphic.png`), and phone/tablet screenshots.
+4. Go to **Testing → Closed testing** (required for new personal developer accounts) or **Production → Create new release**.
+5. Upload the signed **`app-release.aab`** downloaded from step (a), enter release notes (`Initial release 1.0`), save, and submit for review.

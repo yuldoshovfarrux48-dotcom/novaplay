@@ -1,30 +1,23 @@
 {
-  "id": "1.1.0",
+  "id": "1.2.0",
   "title": {
-    "uz": "NovaPlay yangilandi!",
-    "ru": "NovaPlay обновлён!",
-    "en": "NovaPlay Updated!"
+    "ru": "Nova Block обновлён!",
+    "en": "Nova Block Updated!"
   },
   "subtitle": {
-    "uz": "Yangi imkoniyatlar tayyor",
     "ru": "Новые улучшения уже в игре",
     "en": "Fresh improvements are live"
   },
   "items": {
-    "uz": [
-      "3D teshikchali yangi yorqin blok dizayni",
-      "Har bosqichda o‘zgaruvchi jonli kosmik orqa fon",
-      "Aqlli Podskazka va Ikkinchi Imkoniyat tizimi"
-    ],
     "ru": [
-      "Новый объёмный дизайн блоков с 3D-углублением",
-      "Живой динамический фон, меняющийся с уровнями",
-      "Умная подсказка и Второй Шанс перед проигрышем"
+      "Новое название Nova Block — удобно находить и устанавливать на любое устройство",
+      "Быстрое сбрасывание и плавное управление касанием в Тетрисе",
+      "Удобные кнопки звука и музыки на телефоне, планшете и компьютере"
     ],
     "en": [
-      "New tactile 3D blocks with recessed center sockets",
-      "Dynamic cosmic background that evolves as you level up",
-      "Smarter lookahead Hints and Second Chance rescue"
+      "Now named Nova Block — easy to find and install on any device",
+      "Faster touch drop & hold controls in Classic Tetris",
+      "Sound & music controls visible on phone, tablet, and desktop"
     ]
   }
 }

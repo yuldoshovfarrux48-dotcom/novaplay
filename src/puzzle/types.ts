@@ -2,7 +2,7 @@ export type GameMode = 'adventure' | 'puzzle8x8' | 'classic_tetris';
 
 export type GameStatus = 'SPLASH' | 'TITLE' | 'PLAYING' | 'PAUSED' | 'LEVEL_COMPLETE' | 'GAME_OVER';
 
-export type Language = 'uz' | 'ru' | 'en';
+export type Language = 'ru' | 'en';
 
 export type BlockColor =
   | 'cyan'

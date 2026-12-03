@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Board backing plate inside safe 66dp zone -->
+    <path
+        android:fillColor="#FF0D1736"
+        android:pathData="M24,24 L84,24 Q88,24 88,28 L88,84 Q88,88 84,88 L28,88 Q24,88 24,84 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M25,25 L83,25 Q87,25 87,29 L87,83 Q87,87 83,87 L29,87 Q25,87 25,83 Z"
+        android:strokeColor="#FF60A5FA"
+        android:strokeWidth="1.4" />
+
+    <!-- Top-left Cyan Jewel Block (28..45, 28..45) -->
+    <path android:fillColor="#FF00AEEF" android:pathData="M28,28h17v17h-17z" />
+    <path android:fillColor="#FFD6FBFF" android:pathData="M28,28 L45,28 L42,31 L31,31 Z" />
+    <path android:fillColor="#FF67E8FF" android:pathData="M28,28 L31,31 L31,42 L28,45 Z" />
+    <path android:fillColor="#FF005FA3" android:pathData="M28,45 L31,42 L42,42 L45,45 Z" />
+    <path android:fillColor="#FF008ED6" android:pathData="M45,28 L45,45 L42,42 L42,31 Z" />
+
+    <!-- Top-center Amber Jewel Block (46..63, 28..45) -->
+    <path android:fillColor="#FFFFC814" android:pathData="M46,28h17v17h-17z" />
+    <path android:fillColor="#FFFFFCD6" android:pathData="M46,28 L63,28 L60,31 L49,31 Z" />
+    <path android:fillColor="#FFFFE347" android:pathData="M46,28 L49,31 L49,42 L46,45 Z" />
+    <path android:fillColor="#FFAD5C00" android:pathData="M46,45 L49,42 L60,42 L63,45 Z" />
+    <path android:fillColor="#FFDF8900" android:pathData="M63,28 L63,45 L60,42 L60,31 Z" />
+
+    <!-- Top-right Rose Jewel Block (64..81, 28..45) -->
+    <path android:fillColor="#FFFF3B30" android:pathData="M64,28h17v17h-17z" />
+    <path android:fillColor="#FFFFD1CC" android:pathData="M64,28 L81,28 L78,31 L67,31 Z" />
+    <path android:fillColor="#FFFF5D52" android:pathData="M64,28 L67,31 L67,42 L64,45 Z" />
+    <path android:fillColor="#FF8A0404" android:pathData="M64,45 L67,42 L78,42 L81,45 Z" />
+    <path android:fillColor="#FFC40C08" android:pathData="M81,28 L81,45 L78,42 L78,31 Z" />
+
+    <!-- Mid-left Emerald Jewel Block (28..45, 46..63) -->
+    <path android:fillColor="#FF24D914" android:pathData="M28,46h17v17h-17z" />
+    <path android:fillColor="#FFE0FFD6" android:pathData="M28,46 L45,46 L42,49 L31,49 Z" />
+    <path android:fillColor="#FF6AF244" android:pathData="M28,46 L31,49 L31,60 L28,63 Z" />
+    <path android:fillColor="#FF086B02" android:pathData="M28,63 L31,60 L42,60 L45,63 Z" />
+    <path android:fillColor="#FF0F9E06" android:pathData="M45,46 L45,63 L42,60 L42,49 Z" />
+
+    <!-- Mid-center Violet Jewel Block (46..63, 46..63) -->
+    <path android:fillColor="#FFC652FF" android:pathData="M46,46h17v17h-17z" />
+    <path android:fillColor="#FFF8DEFF" android:pathData="M46,46 L63,46 L60,49 L49,49 Z" />
+    <path android:fillColor="#FFD673FF" android:pathData="M46,46 L49,49 L49,60 L46,63 Z" />
+    <path android:fillColor="#FF520991" android:pathData="M46,63 L49,60 L60,60 L63,63 Z" />
+    <path android:fillColor="#FF7D17C9" android:pathData="M63,46 L63,63 L60,60 L60,49 Z" />
+
+    <!-- Bottom-left Orange Jewel Block (28..45, 64..81) -->
+    <path android:fillColor="#FFFF7B0F" android:pathData="M28,64h17v17h-17z" />
+    <path android:fillColor="#FFFFE8C4" android:pathData="M28,64 L45,64 L42,67 L31,67 Z" />
+    <path android:fillColor="#FFFFA138" android:pathData="M28,64 L31,67 L31,78 L28,81 Z" />
+    <path android:fillColor="#FF912D00" android:pathData="M28,81 L31,78 L42,78 L45,81 Z" />
+    <path android:fillColor="#FFCC4800" android:pathData="M45,64 L45,81 L42,78 L42,67 Z" />
+
+    <!-- Bottom-center Blue Jewel Block (46..63, 64..81) -->
+    <path android:fillColor="#FF3087FF" android:pathData="M46,64h17v17h-17z" />
+    <path android:fillColor="#FFD4E9FF" android:pathData="M46,64 L63,64 L60,67 L49,67 Z" />
+    <path android:fillColor="#FF59A5FF" android:pathData="M46,64 L49,67 L49,78 L46,81 Z" />
+    <path android:fillColor="#FF062B8A" android:pathData="M46,81 L49,78 L60,78 L63,81 Z" />
+    <path android:fillColor="#FF0D46C4" android:pathData="M63,64 L63,81 L60,78 L60,67 Z" />
+
+    <!-- Crisp sparkle on bottom-right empty recess (64..81, 64..81) -->
+    <path
+        android:fillColor="#FF1A2A5E"
+        android:pathData="M65,65h15v15h-15z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M72.5,67 L73.8,71.2 L78,72.5 L73.8,73.8 L72.5,78 L71.2,73.8 L67,72.5 L71.2,71.2 Z" />
+</vector>

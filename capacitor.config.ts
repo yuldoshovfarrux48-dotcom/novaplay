@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'uz.novaplay.puzzle',
-  appName: 'NovaPlay',
+  appName: 'Nova Block',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

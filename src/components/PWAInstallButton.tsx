@@ -37,11 +37,11 @@ export function PWAInstallButton({ lang, compact = false }: PWAInstallButtonProp
       <button
         type="button"
         onClick={() => void handleClick()}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl border border-yellow-400/45 bg-[#131E3A]/85 font-semibold text-yellow-300 hover:bg-[#131E3A] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-yellow-300 ${
-          compact ? 'h-10 sm:h-11 px-3 text-xs' : 'h-11 px-4 text-sm'
+        className={`inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-yellow-400/55 bg-[#131E3A]/90 font-display font-bold text-yellow-300 hover:bg-[#1A2950] hover:border-yellow-300 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-yellow-300 ${
+          compact ? 'h-10 sm:h-11 px-3 text-xs' : 'h-12 sm:h-14 w-full sm:w-auto px-5 text-sm sm:text-base'
         }`}
       >
-        {isIOS ? (
+        {isIOS || isInstallable ? (
           <Download className="h-4 w-4 shrink-0" />
         ) : (
           <Laptop className="h-4 w-4 shrink-0" />
@@ -55,7 +55,7 @@ export function PWAInstallButton({ lang, compact = false }: PWAInstallButtonProp
             <div className="flex items-center gap-3">
               <img
                 src="/pwa-192x192.png"
-                alt="NovaPlay Icon"
+                alt="Nova Block Icon"
                 className="h-12 w-12 rounded-xl border border-white/20 shrink-0"
               />
               <h3 className="font-display text-base sm:text-lg font-bold text-white">

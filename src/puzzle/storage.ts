@@ -94,11 +94,10 @@ export function saveHighScores(scores: HighScores): void {
 export function loadLanguage(): Language {
   try {
     const saved = localStorage.getItem(LANG_KEY);
-    if (saved === 'ru' || saved === 'en' || saved === 'uz') return saved;
+    if (saved === 'ru' || saved === 'en') return saved;
     if (typeof navigator !== 'undefined') {
       const navLang = navigator.language.toLowerCase();
-      if (navLang.startsWith('uz')) return 'uz';
-      if (navLang.startsWith('ru')) return 'ru';
+      if (navLang.startsWith('en')) return 'en';
     }
     return 'ru';
   } catch {

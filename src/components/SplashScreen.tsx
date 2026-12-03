@@ -40,22 +40,27 @@ export function SplashScreen({ lang, onFinish }: SplashScreenProps) {
         <div className="h-28 w-28 sm:h-32 sm:w-32 overflow-hidden rounded-[28px] border-2 border-sky-300/60 shadow-[0_18px_45px_rgba(0,0,0,0.55)]">
           <img
             src="/pwa-512x512.png"
-            alt="NovaPlay"
+            alt="Nova Block"
             className="h-full w-full object-cover"
           />
         </div>
       </div>
 
-      {/* NovaPlay Multi-color Arcade Wordmark */}
-      <div className="mt-6 flex items-center justify-center font-display text-4xl sm:text-5xl font-black tracking-tight drop-shadow-[0_4px_0_rgba(15,23,42,0.55)]">
-        <span className="text-yellow-300">N</span>
-        <span className="text-sky-300">o</span>
-        <span className="text-red-400">v</span>
-        <span className="text-emerald-300">a</span>
-        <span className="text-white">P</span>
-        <span className="text-orange-300">l</span>
-        <span className="text-purple-300">a</span>
-        <span className="text-yellow-300">y</span>
+      {/* Nova Block Multi-color Arcade Wordmark */}
+      <div className="mt-6 flex items-center justify-center gap-2 font-display text-4xl sm:text-5xl font-black tracking-tight drop-shadow-[0_4px_0_rgba(15,23,42,0.55)]">
+        <div>
+          <span className="text-yellow-300">N</span>
+          <span className="text-sky-300">o</span>
+          <span className="text-red-400">v</span>
+          <span className="text-emerald-300">a</span>
+        </div>
+        <div>
+          <span className="text-white">B</span>
+          <span className="text-orange-300">l</span>
+          <span className="text-purple-300">o</span>
+          <span className="text-sky-300">c</span>
+          <span className="text-yellow-300">k</span>
+        </div>
       </div>
 
       {/* Smooth Loading Bar */}

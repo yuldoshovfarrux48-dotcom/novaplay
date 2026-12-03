@@ -146,9 +146,17 @@ export function ClassicTetrisBoard({
     dirty: true,
   });
 
-  const touchStartRef = useRef<{ x: number; y: number; time: number; movedCols: number } | null>(
-    null
-  );
+  const touchStartRef = useRef<{
+    x: number;
+    y: number;
+    originY: number;
+    lastDropY: number;
+    time: number;
+    movedCols: number;
+    didSwipeDown: boolean;
+  } | null>(null);
+  const holdTimeoutRef = useRef<number | null>(null);
+  const holdIntervalRef = useRef<number | null>(null);
 
   const pullNextType = useCallback((currentBag: TetrominoType[]) => {
     const nextBag = [...currentBag];
@@ -885,6 +893,35 @@ export function ClassicTetrisBoard({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [status, moveHorizontal, softDrop, rotatePiece, hardDrop, holdActivePiece]);
 
+  const stopButtonHold = useCallback(() => {
+    if (holdTimeoutRef.current !== null) {
+      window.clearTimeout(holdTimeoutRef.current);
+      holdTimeoutRef.current = null;
+    }
+    if (holdIntervalRef.current !== null) {
+      window.clearInterval(holdIntervalRef.current);
+      holdIntervalRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status !== 'PLAYING') {
+      stopButtonHold();
+    }
+    return () => stopButtonHold();
+  }, [status, stopButtonHold]);
+
+  const startButtonHold = useCallback(
+    (action: () => void, initialDelayMs: number, repeatMs: number) => {
+      stopButtonHold();
+      action();
+      holdTimeoutRef.current = window.setTimeout(() => {
+        holdIntervalRef.current = window.setInterval(action, repeatMs);
+      }, initialDelayMs);
+    },
+    [stopButtonHold]
+  );
+
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (status !== 'PLAYING') return;
     if (e.pointerType === 'mouse') {
@@ -896,8 +933,11 @@ export function ClassicTetrisBoard({
     touchStartRef.current = {
       x: e.clientX,
       y: e.clientY,
+      originY: e.clientY,
+      lastDropY: e.clientY,
       time: performance.now(),
       movedCols: 0,
+      didSwipeDown: false,
     };
   };
 
@@ -925,8 +965,8 @@ export function ClassicTetrisBoard({
     const start = touchStartRef.current;
     if (!start) return;
     const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    const stepPx = 26;
+    const dyTotal = e.clientY - start.originY;
+    const stepPx = 24;
     const targetCols = Math.trunc(dx / stepPx);
     if (targetCols !== start.movedCols) {
       const diff = targetCols - start.movedCols;
@@ -934,9 +974,16 @@ export function ClassicTetrisBoard({
       for (let i = 0; i < Math.abs(diff); i++) moveHorizontal(dir);
       start.movedCols = targetCols;
     }
-    if (dy > 40 && Math.abs(dy) > Math.abs(dx) * 1.35) {
-      softDrop();
-      start.y = e.clientY;
+
+    const dySinceDrop = e.clientY - start.lastDropY;
+    const dropStepPx = 15;
+    if (dySinceDrop >= dropStepPx && dyTotal > Math.abs(dx) * 1.1) {
+      const steps = Math.min(4, Math.floor(dySinceDrop / dropStepPx));
+      for (let i = 0; i < steps; i++) {
+        softDrop();
+      }
+      start.lastDropY += steps * dropStepPx;
+      start.didSwipeDown = true;
     }
   };
 
@@ -945,11 +992,11 @@ export function ClassicTetrisBoard({
     touchStartRef.current = null;
     if (!start || status !== 'PLAYING') return;
     const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
+    const dyTotal = e.clientY - start.originY;
     const dt = performance.now() - start.time;
-    if (Math.hypot(dx, dy) < 12 && dt < 260) {
+    if (Math.hypot(dx, dyTotal) < 12 && dt < 260) {
       rotatePiece();
-    } else if (dy > 90 && dt < 220 && Math.abs(dx) < 55) {
+    } else if (dyTotal > 68 && dt < 240 && Math.abs(dx) < 55) {
       hardDrop();
     }
   };
@@ -1117,24 +1164,42 @@ export function ClassicTetrisBoard({
           <button
             type="button"
             aria-label="Left"
-            onClick={() => moveHorizontal(-1)}
-            className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/25 bg-[#131E3A] text-white active:bg-blue-800 cursor-pointer"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startButtonHold(() => moveHorizontal(-1), 140, 55);
+            }}
+            onPointerUp={stopButtonHold}
+            onPointerCancel={stopButtonHold}
+            onPointerLeave={stopButtonHold}
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/25 bg-[#131E3A] text-white active:bg-blue-800 touch-none select-none cursor-pointer"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <button
             type="button"
             aria-label="Down"
-            onClick={softDrop}
-            className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/25 bg-[#131E3A] text-white active:bg-blue-800 cursor-pointer"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startButtonHold(softDrop, 65, 42);
+            }}
+            onPointerUp={stopButtonHold}
+            onPointerCancel={stopButtonHold}
+            onPointerLeave={stopButtonHold}
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/25 bg-[#131E3A] text-white active:bg-blue-800 touch-none select-none cursor-pointer"
           >
             <ArrowDown className="h-5 w-5" />
           </button>
           <button
             type="button"
             aria-label="Right"
-            onClick={() => moveHorizontal(1)}
-            className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/25 bg-[#131E3A] text-white active:bg-blue-800 cursor-pointer"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              startButtonHold(() => moveHorizontal(1), 140, 55);
+            }}
+            onPointerUp={stopButtonHold}
+            onPointerCancel={stopButtonHold}
+            onPointerLeave={stopButtonHold}
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-blue-400/25 bg-[#131E3A] text-white active:bg-blue-800 touch-none select-none cursor-pointer"
           >
             <ArrowRight className="h-5 w-5" />
           </button>

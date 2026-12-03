@@ -5,44 +5,77 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+declare global {
+  interface Window {
+    __novaDeferredInstallPrompt?: BeforeInstallPromptEvent | null;
+    __novaPWAInstalled?: boolean;
+  }
+}
+
 export function usePWAInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(() =>
+    typeof window !== 'undefined' ? (window.__novaDeferredInstallPrompt ?? null) : null
+  );
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+      Boolean(window.__novaPWAInstalled);
     setIsInstalled(isStandalone);
 
     const ua = window.navigator.userAgent.toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(ua));
+    const isIPadOS = ua.includes('macintosh') && window.navigator.maxTouchPoints > 1;
+    setIsIOS(/iphone|ipad|ipod/.test(ua) || isIPadOS);
+
+    if (window.__novaDeferredInstallPrompt) {
+      setDeferredPrompt(window.__novaDeferredInstallPrompt);
+    }
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const promptEvent = e as BeforeInstallPromptEvent;
+      window.__novaDeferredInstallPrompt = promptEvent;
+      setDeferredPrompt(promptEvent);
+    };
+
+    const handleGlobalPromptReady = () => {
+      if (window.__novaDeferredInstallPrompt) {
+        setDeferredPrompt(window.__novaDeferredInstallPrompt);
+      }
     };
 
     const handleAppInstalled = () => {
+      window.__novaDeferredInstallPrompt = null;
+      window.__novaPWAInstalled = true;
       setIsInstalled(true);
       setDeferredPrompt(null);
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('nova-pwa-prompt-ready', handleGlobalPromptReady);
     window.addEventListener('appinstalled', handleAppInstalled);
+    window.addEventListener('nova-pwa-installed', handleAppInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('nova-pwa-prompt-ready', handleGlobalPromptReady);
       window.removeEventListener('appinstalled', handleAppInstalled);
+      window.removeEventListener('nova-pwa-installed', handleAppInstalled);
     };
   }, []);
 
   const install = async () => {
-    if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+    const activePrompt = deferredPrompt ?? window.__novaDeferredInstallPrompt ?? null;
+    if (!activePrompt) return false;
+    await activePrompt.prompt();
+    const { outcome } = await activePrompt.userChoice;
     if (outcome === 'accepted') {
+      window.__novaDeferredInstallPrompt = null;
+      window.__novaPWAInstalled = true;
       setIsInstalled(true);
       setDeferredPrompt(null);
       return true;
