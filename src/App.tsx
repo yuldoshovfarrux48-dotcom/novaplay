@@ -20,8 +20,10 @@ import {
   loadLanguage,
   loadTopRuns,
   markLiveNewsSeen,
+  recordStreakPlayToday,
   recordTopRun,
   RemoteNewsPayload,
+  resetDailyPlayStreak,
   saveHighScores,
   saveLanguage,
   syncAppVersionAndMigration,
@@ -52,7 +54,7 @@ export default function App() {
   const [sfxOn, setSfxOn] = useState<boolean>(() => audioRef.current?.isSfxEnabled() ?? true);
   const [highScores, setHighScores] = useState<HighScores>(loadHighScores);
   const [topRuns, setTopRuns] = useState<TopRunsMap>(loadTopRuns);
-  const [dailyStreak] = useState(() => syncDailyPlayStreak());
+  const [dailyStreak, setDailyStreak] = useState(() => syncDailyPlayStreak());
   const [completedStars, setCompletedStars] = useState(3);
   const [resetSignal, setResetSignal] = useState(1);
 
@@ -113,6 +115,7 @@ export default function App() {
   const handleStart = useCallback(
     (explicitMode?: GameMode) => {
       audioRef.current?.unlockAndStartMusic();
+      setDailyStreak(recordStreakPlayToday());
       const activeMode = explicitMode ?? mode;
       if (explicitMode) setMode(explicitMode);
       if (activeMode === 'adventure') {
@@ -144,26 +147,36 @@ export default function App() {
       const next: HighScores = {
         ...prev,
         [targetMode]: 0,
+        ...(targetMode === 'adventure' ? { adventureLevel: 1 } : {}),
       };
       saveHighScores(next);
       return next;
     });
+    if (targetMode === 'adventure') {
+      setAdventureLevel(1);
+    }
+  }, []);
+
+  const handleResetStreak = useCallback(() => {
+    setDailyStreak(resetDailyPlayStreak());
   }, []);
 
   const handleNextChallenger = useCallback(
     (targetMode: GameMode) => {
       audioRef.current?.unlockAndStartMusic();
+      setDailyStreak(recordStreakPlayToday());
       setHighScores((prev) => {
         const next: HighScores = {
           ...prev,
           [targetMode]: 0,
+          ...(targetMode === 'adventure' ? { adventureLevel: 1 } : {}),
         };
         saveHighScores(next);
         return next;
       });
       setMode(targetMode);
       if (targetMode === 'adventure') {
-        setAdventureLevel(highScores.adventureLevel);
+        setAdventureLevel(1);
       }
       runStartBestRef.current = 0;
       setSummary(null);
@@ -173,7 +186,7 @@ export default function App() {
       setResetSignal((n) => n + 1);
       setStatus('PLAYING');
     },
-    [highScores.adventureLevel]
+    []
   );
 
   const handleLevelComplete = useCallback(
@@ -354,6 +367,7 @@ export default function App() {
           onToggleMusic={handleToggleMusic}
           onToggleSfx={handleToggleSfx}
           onResetRecord={handleResetModeRecord}
+          onResetStreak={handleResetStreak}
         />
       ) : (
         <>

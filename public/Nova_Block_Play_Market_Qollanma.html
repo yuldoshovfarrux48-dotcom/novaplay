@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova Block Puzzle — Play Market &amp; AdMob Qo‘llanmasi</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0b1536;
+      color: #f8fafc;
+      line-height: 1.6;
+      margin: 0;
+      padding: 24px 16px 60px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: #fde047;
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+    h2 {
+      color: #7dd3fc;
+      font-size: 20px;
+      margin-top: 28px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding-bottom: 6px;
+    }
+    .card {
+      background: #131e3a;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #091026;
+      color: #86efac;
+      border-radius: 8px;
+    }
+    code {
+      padding: 2px 6px;
+      font-size: 13px;
+    }
+    pre {
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      border: 1px solid rgba(134, 239, 172, 0.2);
+    }
+    ul, ol {
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    .warn {
+      background: rgba(250, 204, 21, 0.12);
+      border-left: 4px solid #facc15;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      color: #fef08a;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Nova Block Puzzle — Google Play &amp; AdMob Daromad Qo‘llanmasi</h1>
+    <p>Ushbu faylda <strong>Nova Block Puzzle</strong> o‘yinini kuchli kompyutersiz tayyor <code>.aab</code> formatga yig‘ish, Google AdMob reklamasini ulab daromad olish va Google Play Market’ga muammosiz chiqarish bosqichlari jamlangan.</p>
+
+    <h2>1-qadam: Google AdMob orqali reklama va daromadni ulash</h2>
+    <div class="card">
+      <ol>
+        <li><strong>apps.admob.com</strong> saytiga Google akkauntingiz bilan kiring.</li>
+        <li><strong>Apps → Add app</strong> ni bosing: Platforma = <em>Android</em>, Play Store’da bormi = <em>No</em> (hozircha), Nom = <strong>Nova Block Puzzle</strong>.</li>
+        <li>Sizga <strong>App ID</strong> beriladi (masalan: <code>ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy</code>).</li>
+        <li>So‘ng <strong>Ad units → Add ad unit</strong> orqali 2 ta reklama blokini yarating:
+          <ul>
+            <li><strong>Banner</strong> (o‘yin tagi uchun) → Banner Ad Unit ID olasiz.</li>
+            <li><strong>Interstitial</strong> (har 3 ta Game Over’dan keyin chiqadi) → Interstitial Ad Unit ID olasiz.</li>
+          </ul>
+        </li>
+        <li>Loyihadagi bitta faylni oching:<br/>
+          <code>android/app/src/main/java/com/novaplaygame/novablockpuzzle/ads/AdConfig.kt</code><br/>
+          va u yerdagi test ID’larni o‘zingizning haqiqiy AdMob ID’laringizga almashtiring:
+          <ul>
+            <li><code>ADMOB_APP_ID</code></li>
+            <li><code>BANNER_AD_UNIT_ID</code></li>
+            <li><code>INTERSTITIAL_AD_UNIT_ID</code></li>
+          </ul>
+          <em>Gradle bu fayldagi <code>ADMOB_APP_ID</code> ni <code>AndroidManifest.xml</code> ga avtomatik ko‘chiradi.</em>
+        </li>
+        <li><strong>Daromadni yechib olish (Payments):</strong> AdMob chap menyusidan <strong>Payments → Payment info</strong> ga kirib, o‘z ism-familiyangiz, manzilingizni to‘g‘ri yozing. Hisob $10 ga yetganda Google pochta orqali PIN kod yuboradi (yoki tasdiqlash so‘raydi), $100 ga yetganda esa O‘zbekiston bank kartasi/hisob raqamingizga (SWIFT/USD) avtomatik o‘tkaziladi.</li>
+        <li><strong>Yevropa foydalanuvchilari uchun (GDPR / UMP):</strong> Ilovaga Google UMP rozilik formasi allaqachon o‘rnatilgan. AdMob → <strong>Privacy &amp; messaging → GDPR</strong> bo‘limida ilovangiz uchun bitta xabar yaratib Publish qiling — shunda Yevropa foydalanuvchilaridan ham to‘liq daromad keladi.</li>
+      </ol>
+    </div>
+
+    <h2>2-qadam: Privacy Policy (Maxfiylik siyosati) havolasini qo‘yish</h2>
+    <div class="card">
+      <ol>
+        <li>Bepul Google Sites (<code>sites.google.com</code>), Blogger yoki GitHub Pages’da bitta sahifa ochib, ilova nomi (<strong>Nova Block Puzzle</strong>), aloqa emailingiz va AdMob ishlatilishi haqida oddiy Privacy Policy matnini joylashtiring.</li>
+        <li>Olingan havolani loyihadagi bitta faylga qo‘ying:<br/>
+          <code>android/app/src/main/java/com/novaplaygame/novablockpuzzle/config/AppConstants.kt</code><br/>
+          ichidagi <code>PRIVACY_POLICY_URL</code> ni almashtiring.</li>
+      </ol>
+    </div>
+
+    <h2>3-qadam: Android Studio’siz imzolangan Release (.aab) yaratish</h2>
+    <div class="card">
+      <p>Kuchsiz noutbukda og‘ir dastur o‘rnatmaslik uchun loyihaga tayyor <strong>GitHub Actions</strong> bulutli yig‘uvchisi qo‘shilgan (<code>.github/workflows/build-android-aab.yml</code>):</p>
+      <ol>
+        <li>AI Studio’dan loyihani <strong>Download / Export ZIP</strong> qiling va shaxsiy (Private) GitHub repongizga yuklang.</li>
+        <li>GitHub Codespaces yoki Google Cloud Shell terminalida imzolash kalitini (bir marta) yarating:
+<pre>keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias novablock
+base64 -w 0 upload-keystore.jks</pre>
+        </li>
+        <li>GitHub repoda <strong>Settings → Secrets and variables → Actions → New repository secret</strong> ga 4 ta qiymat qo‘shing:
+          <ul>
+            <li><code>ANDROID_KEYSTORE_BASE64</code> — yuqoridagi base64 matni</li>
+            <li><code>ANDROID_KEYSTORE_PASSWORD</code> — keystore parolingiz</li>
+            <li><code>ANDROID_KEY_ALIAS</code> — <code>novablock</code></li>
+            <li><code>ANDROID_KEY_PASSWORD</code> — key parolingiz</li>
+          </ul>
+        </li>
+        <li>GitHub → <strong>Actions → Build Android Release AAB &amp; Debug APK → Run workflow</strong> tugmasini bosing.</li>
+        <li>2 daqiqadan so‘ng pastda <strong><code>nova-block-puzzle-release-aab</code></strong> (<code>app-release.aab</code>) va telefon/planshetda tekshirish uchun <strong><code>nova-block-puzzle-debug-apk</code></strong> paydo bo‘ladi.</li>
+      </ol>
+      <div class="warn">
+        <strong>Muhim:</strong> <code>upload-keystore.jks</code> fayli va parollarni Google Drive yoki USB’da ehtiyot qilib saqlang. Keyingi yangilanishlarda aynan shu kalit kerak bo‘ladi!
+      </div>
+    </div>
+
+    <h2>4-qadam: Google Play Console’ga yuklash</h2>
+    <div class="card">
+      <ol>
+        <li><strong>play.google.com/console</strong> da Developer akkaunt oching ($25 bir martalik to‘lov).</li>
+        <li><strong>Create app</strong> → App name: <strong>Nova Block Puzzle</strong>, Game, Free.</li>
+        <li><strong>App content</strong> bo‘limini to‘ldiring:
+          <ul>
+            <li>Privacy Policy havolangizni kiriting.</li>
+            <li>Ads: <em>Yes, my app contains ads</em>.</li>
+            <li>Advertising ID: <em>Yes</em> (Analytics / Advertising or marketing).</li>
+            <li>Data safety: AdMob uchun Device IDs va Advertising ID yig‘ilishini belgilang.</li>
+            <li>Content rating: so‘rovnomani to‘ldiring (PG / 3+ chiqadi).</li>
+          </ul>
+        </li>
+        <li><strong>Store listing</strong> ga rasmlarni yuklang:
+          <ul>
+            <li>App icon (512×512): loyihadagi <code>public/store-assets/playstore-icon-512.png</code></li>
+            <li>Feature graphic (1024×500): loyihadagi <code>public/store-assets/feature-graphic.png</code></li>
+            <li>Telefon va planshet skrinshotlari (kamida 2–4 dona).</li>
+          </ul>
+        </li>
+        <li><strong>Testing → Closed testing</strong> (yangi shaxsiy akkauntlar uchun Google Play 12 ta tester bilan 14 kun sinov so‘raydi) yoki <strong>Production → Create new release</strong> ga kiring.</li>
+        <li>3-qadamda olingan <code>app-release.aab</code> ni yuklang, Save → Review → Start rollout bosing!</li>
+        <li>Ilova Play Market’da chiqqach, AdMob’ga kirib ilovani Play Market havolasi bilan bog‘lang (<strong>App settings → Link to app store</strong>) — shundan keyin haqiqiy reklamalar to‘liq ishlaydi.</li>
+      </ol>
+    </div>
+
+    <h2>5-qadam: Veb-versiyadagi "Powered by Netlify" belgisini o‘chirish</h2>
+    <div class="card">
+      <p>Agar saytni <code>netlify.app</code> da joylashtirgan bo‘lsangiz, pastki o‘ng burchakdagi <em>"Powered by Netlify"</em> tugmasi o‘yin kodidan emas, Netlify serverining o‘zidan qo‘shiladi. Uni olib tashlash uchun:</p>
+      <ul>
+        <li>Netlify boshqaruv panelida: <strong>Site configuration → Build &amp; deploy → Netlify Drawer</strong> (yoki Deploy Previews) bo‘limini <strong>Disable</strong> qiling; <strong>yoki</strong></li>
+        <li>Saytni bepul <strong>Cloudflare Pages</strong>, <strong>Firebase Hosting</strong> yoki <strong>GitHub Pages</strong> ga joylashtiring — ularda hech qanday begona yozuv chiqmaydi va barcha telefon/planshet/kompyuterlarda PWA sifatida muammosiz o‘rnatiladi.</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,4 +1,6 @@
-# Nova Block Puzzle — Google Play Publishing Guide
+# Nova Block Puzzle — Google Play & AdMob Monetization Guide
+
+*(Ushbu qo‘llanmaning brauzerdan yuklab olinadigan o‘zbekcha HTML shakli ham ilova ichidagi "Install / Установить" oynasida va `public/Nova_Block_Play_Market_Qollanma.html` manzilida mavjud.)*
 
 ## (a) Create a Signing Key & Build Signed `.aab` Without Installing Android Studio
 
@@ -22,27 +24,33 @@ Because AI Studio builds/previews the web workspace and does not host a cloud `.
 4. Open the **Actions** tab → **Build Android Release AAB & Debug APK** → **Run workflow**.
 5. When it finishes (~2 minutes), download **`nova-block-puzzle-release-aab`** (`app-release.aab`) ready for Google Play Console!
 
-*(If you ever use Android Studio later, open the `android/` folder directly and run **Build → Generate Signed Bundle / APK → Android App Bundle**.)*
-
 ---
 
-## (b) Replace Test AdMob IDs & Privacy Policy URL Before Publishing
+## (b) Replace Test AdMob IDs, Connect AdMob Payouts & Set Privacy Policy URL
 
-1. **All AdMob IDs live in ONE file:**  
+1. Create an **AdMob** account at `https://apps.admob.com`, add an Android app (**Nova Block Puzzle**), and create two ad units: **Banner** + **Interstitial**.
+2. Open the **single ad config file**:  
    `android/app/src/main/java/com/novaplaygame/novablockpuzzle/ads/AdConfig.kt`
    - Replace `ADMOB_APP_ID` with your real AdMob App ID (Gradle automatically copies it into `AndroidManifest.xml`).
    - Replace `BANNER_AD_UNIT_ID` with your real Banner Ad Unit ID.
    - Replace `INTERSTITIAL_AD_UNIT_ID` with your real Interstitial Ad Unit ID.
-2. **Privacy Policy URL lives in ONE file:**  
+3. **Privacy Policy URL (single constant):**  
    `android/app/src/main/java/com/novaplaygame/novablockpuzzle/config/AppConstants.kt`
-   - Replace `PRIVACY_POLICY_URL = "https://example.com/privacy"` with your real Privacy Policy link.
+   - Replace `PRIVACY_POLICY_URL = "https://example.com/privacy"` with your real Privacy Policy page URL.
+4. In AdMob → **Payments**, enter your legal name, address, and bank/card payout details, and in **Privacy & messaging → GDPR**, publish a consent message (the Android app already integrates Google UMP SDK).
 
 ---
 
 ## (c) Upload to Google Play Console
 
-1. Log in to **Google Play Console** → **Create app** → Name: **Nova Block Puzzle**, Free Game.
-2. Complete **App content** (Privacy policy URL, Data safety, Advertising ID = Yes, Target audience, Content rating PG).
+1. Log in to **Google Play Console** (`play.google.com/console`) → **Create app** → Name: **Nova Block Puzzle**, Free Game.
+2. Complete **App content**: Privacy policy URL, Ads = Yes, Advertising ID = Yes, Data safety, Content rating (`PG`).
 3. In **Store listing**, upload your 512×512 icon (`public/store-assets/playstore-icon-512.png`), feature graphic (`public/store-assets/feature-graphic.png`), and phone/tablet screenshots.
-4. Go to **Testing → Closed testing** (required for new personal developer accounts) or **Production → Create new release**.
-5. Upload the signed **`app-release.aab`** downloaded from step (a), enter release notes (`Initial release 1.0`), save, and submit for review.
+4. Go to **Testing → Closed testing** (required for new personal developer accounts before Production) or **Production → Create new release**.
+5. Upload the signed **`app-release.aab`** downloaded from step (a), save, and submit for review. Once live on Google Play, link your Play Store listing inside AdMob (`App settings → Link to app store`).
+
+---
+
+## (d) Removing "Powered by Netlify" on Web Deploys
+
+The `"Powered by Netlify"` badge in your screenshot is injected by Netlify's hosting platform (not by the app code). In Netlify Dashboard go to **Site configuration → Build & deploy → Netlify Drawer** and set it to **Disabled** (or deploy to **Cloudflare Pages** / **Firebase Hosting**, which adds zero badges).

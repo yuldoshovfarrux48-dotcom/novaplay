@@ -200,21 +200,86 @@ export function syncDailyPlayStreak(): { streakDays: number; bonusHints: number 
 
   try {
     const raw = localStorage.getItem(DAILY_STREAK_KEY);
-    let next: DailyStreakState = { streakDays: 1, lastDate: todayStr };
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<DailyStreakState>;
+      if (parsed.streakDays === 0 && parsed.lastDate === '') {
+        return { streakDays: 0, bonusHints: 0 };
+      }
       if (parsed.lastDate === todayStr && typeof parsed.streakDays === 'number') {
-        next = { streakDays: Math.max(1, parsed.streakDays), lastDate: todayStr };
-      } else if (parsed.lastDate === yesterdayStr && typeof parsed.streakDays === 'number') {
-        next = { streakDays: Math.max(1, parsed.streakDays) + 1, lastDate: todayStr };
+        const days = Math.max(1, parsed.streakDays);
+        return { streakDays: days, bonusHints: days >= 2 ? Math.min(2, days - 1) : 0 };
+      }
+      if (parsed.lastDate === yesterdayStr && typeof parsed.streakDays === 'number') {
+        const next: DailyStreakState = {
+          streakDays: Math.max(1, parsed.streakDays) + 1,
+          lastDate: todayStr,
+        };
+        localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify(next));
+        return {
+          streakDays: next.streakDays,
+          bonusHints: next.streakDays >= 2 ? Math.min(2, next.streakDays - 1) : 0,
+        };
       }
     }
+    const next: DailyStreakState = { streakDays: 1, lastDate: todayStr };
     localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify(next));
-    return {
-      streakDays: next.streakDays,
-      bonusHints: next.streakDays >= 2 ? Math.min(2, next.streakDays - 1) : 0,
-    };
+    return { streakDays: 1, bonusHints: 0 };
   } catch {
     return { streakDays: 1, bonusHints: 0 };
   }
+}
+
+export function recordStreakPlayToday(): { streakDays: number; bonusHints: number } {
+  const todayStr = formatLocalDay(new Date());
+  try {
+    const raw = localStorage.getItem(DAILY_STREAK_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<DailyStreakState>;
+      if (parsed.lastDate === todayStr && typeof parsed.streakDays === 'number' && parsed.streakDays > 0) {
+        return {
+          streakDays: parsed.streakDays,
+          bonusHints: parsed.streakDays >= 2 ? Math.min(2, parsed.streakDays - 1) : 0,
+        };
+      }
+    }
+  } catch {
+    // Ignore parse error
+  }
+  return syncDailyPlayStreakForPlay();
+}
+
+function syncDailyPlayStreakForPlay(): { streakDays: number; bonusHints: number } {
+  const today = new Date();
+  const todayStr = formatLocalDay(today);
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const yesterdayStr = formatLocalDay(yesterday);
+
+  try {
+    const raw = localStorage.getItem(DAILY_STREAK_KEY);
+    let days = 1;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<DailyStreakState>;
+      if (parsed.lastDate === todayStr && typeof parsed.streakDays === 'number' && parsed.streakDays > 0) {
+        days = parsed.streakDays;
+      } else if (parsed.lastDate === yesterdayStr && typeof parsed.streakDays === 'number' && parsed.streakDays > 0) {
+        days = parsed.streakDays + 1;
+      }
+    }
+    const next: DailyStreakState = { streakDays: days, lastDate: todayStr };
+    localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify(next));
+    return { streakDays: days, bonusHints: days >= 2 ? Math.min(2, days - 1) : 0 };
+  } catch {
+    return { streakDays: 1, bonusHints: 0 };
+  }
+}
+
+export function resetDailyPlayStreak(): { streakDays: number; bonusHints: number } {
+  try {
+    const resetState: DailyStreakState = { streakDays: 0, lastDate: '' };
+    localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify(resetState));
+  } catch {
+    // Ignore storage errors
+  }
+  return { streakDays: 0, bonusHints: 0 };
 }

@@ -289,3 +289,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Hide external hosting attribution/drawer widgets if injected by preview hosts */
+[data-netlify-deploy-preview],
+#netlify-drawer,
+netlify-drawer,
+[id*="netlify-drawer"],
+[class*="netlify-drawer"],
+iframe[src*="netlify.com/drawers"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

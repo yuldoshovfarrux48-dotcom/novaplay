@@ -69,6 +69,9 @@ export interface PuzzleTranslations {
   newBadge: string;
   streakDaysLabel: string;
   streakTooltip: string;
+  resetStreakBtn: string;
+  resetLevelBtn: string;
+  playStoreGuideBtn: string;
   feverBadge: string;
   bonusHintEarned: string;
   allClearTitle: string;
@@ -117,9 +120,9 @@ export const TRANSLATIONS: Record<Language, PuzzleTranslations> = {
     iosTitle: 'Установка на iPad / iPhone',
     iosStep1: 'Нажмите кнопку «Поделиться» (квадрат со стрелкой) в Safari.',
     iosStep2: 'Выберите «На экран «Домой»» (Add to Home Screen) и нажмите «Добавить».',
-    laptopTitle: 'Установка на планшет, телефон и ПК',
-    laptopStep1: 'Нажмите значок установки (⊕) в строке браузера Chrome / Edge или кнопку «Установить».',
-    laptopStep2: 'Если открыт автономно, включите интернет на секунду, обновите страницу и выберите меню (⋮) → «Установить приложение» (Nova Block).',
+    laptopTitle: 'Установка на телефон, планшет и ПК',
+    laptopStep1: 'На телефоне/планшете (Chrome, Edge, Samsung): откройте меню (⋮) → «Добавить на главный экран» или «Установить приложение».',
+    laptopStep2: 'На ноутбуке/ПК: нажмите значок установки (⊕) справа в адресной строке браузера. Если открыт оффлайн — включите интернет на 2 сек и обновите страницу.',
     openNewTabInstall: 'Открыть в новой вкладке для установки',
     close: 'Закрыть',
     offlineMode: 'Офлайн-режим — без интернета',
@@ -160,6 +163,9 @@ export const TRANSLATIONS: Record<Language, PuzzleTranslations> = {
     newBadge: 'НОВЫЙ!',
     streakDaysLabel: 'дн. подряд',
     streakTooltip: 'Заходите каждый день, чтобы получать +1 бонусную подсказку!',
+    resetStreakBtn: 'Сбросить серию',
+    resetLevelBtn: 'С уровня 1',
+    playStoreGuideBtn: 'Инструкция Play Market и AdMob (скачать)',
     feverBadge: 'FEVER',
     bonusHintEarned: '+1 Подсказка в подарок!',
     allClearTitle: 'ЧИСТАЯ ДОСКА!',
@@ -206,9 +212,9 @@ export const TRANSLATIONS: Record<Language, PuzzleTranslations> = {
     iosTitle: 'Install on iPad / iPhone',
     iosStep1: 'Tap the Share button in the Safari toolbar.',
     iosStep2: 'Scroll down and tap Add to Home Screen.',
-    laptopTitle: 'Install on Tablet, Phone & PC',
-    laptopStep1: 'Click the Install icon (⊕) in Chrome or Edge address bar, or tap Install App.',
-    laptopStep2: 'If viewing offline, reconnect briefly, refresh once, then open browser menu (⋮) → Install Nova Block.',
+    laptopTitle: 'Install on Phone, Tablet & PC',
+    laptopStep1: 'On Android phone or tablet (Chrome / Edge / Samsung): open browser menu (⋮) → Install app / Add to Home screen.',
+    laptopStep2: 'On Windows / Mac / Linux PC: click the Install icon (⊕) in the address bar. If offline, connect briefly and refresh once.',
     openNewTabInstall: 'Open in New Tab to Install',
     close: 'Close',
     offlineMode: 'Offline Mode — Works anywhere',
@@ -249,6 +255,9 @@ export const TRANSLATIONS: Record<Language, PuzzleTranslations> = {
     newBadge: 'NEW!',
     streakDaysLabel: 'day streak',
     streakTooltip: 'Play every day in a row to earn +1 free bonus Hint!',
+    resetStreakBtn: 'Reset streak',
+    resetLevelBtn: 'Level 1',
+    playStoreGuideBtn: 'Play Market & AdMob Guide (Download)',
     feverBadge: 'FEVER',
     bonusHintEarned: '+1 Bonus Hint!',
     allClearTitle: 'ALL CLEAR!',

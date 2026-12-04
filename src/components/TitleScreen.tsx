@@ -18,6 +18,7 @@ interface TitleScreenProps {
   onToggleMusic: () => void;
   onToggleSfx: () => void;
   onResetRecord: (mode: GameMode) => void;
+  onResetStreak: () => void;
 }
 
 const LANG_OPTIONS: { code: Language; label: string }[] = [
@@ -38,6 +39,7 @@ export function TitleScreen({
   onToggleMusic,
   onToggleSfx,
   onResetRecord,
+  onResetStreak,
 }: TitleScreenProps) {
   const t = TRANSLATIONS[lang];
   const [showStreakInfo, setShowStreakInfo] = useState(false);
@@ -71,13 +73,28 @@ export function TitleScreen({
           </button>
 
           {showStreakInfo && (
-            <button
-              type="button"
-              onClick={() => setShowStreakInfo(false)}
-              className="absolute left-0 top-11 sm:top-12 z-30 w-56 rounded-xl border border-amber-300/50 bg-[#0F172A]/95 px-3 py-2 text-left text-[11px] font-semibold leading-snug text-amber-100 shadow-lg cursor-pointer"
-            >
-              {t.streakTooltip}
-            </button>
+            <div className="absolute left-0 top-11 sm:top-12 z-30 w-60 rounded-xl border border-amber-300/50 bg-[#0F172A]/95 p-3 text-left shadow-xl">
+              <button
+                type="button"
+                onClick={() => setShowStreakInfo(false)}
+                className="w-full text-left text-[11px] font-semibold leading-snug text-amber-100 cursor-pointer"
+              >
+                {t.streakTooltip}
+              </button>
+              {streakDays > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetStreak();
+                    setShowStreakInfo(false);
+                  }}
+                  className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-bold text-amber-200 hover:bg-white/20 transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>{t.resetStreakBtn}</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
 
@@ -155,13 +172,13 @@ export function TitleScreen({
         </p>
 
         {/* 3 Mode Selection Cards */}
-        <div className="mt-4 sm:mt-6 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
+        <div className="mt-3 sm:mt-6 grid w-full grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3.5">
           {/* Mode 1: Adventure Levels */}
           <button
             type="button"
             onClick={() => onSelectMode('adventure')}
             onDoubleClick={() => onStart('adventure')}
-            className={`flex flex-col justify-between rounded-2xl border-2 p-3.5 sm:p-4 text-left transition-all duration-150 cursor-pointer ${
+            className={`flex flex-col justify-between rounded-2xl border-2 p-3 sm:p-4 text-left transition-all duration-150 cursor-pointer ${
               selectedMode === 'adventure'
                 ? 'border-yellow-400 bg-[#131E3A] shadow-[0_8px_24px_rgba(0,0,0,0.35)]'
                 : 'border-white/15 bg-[#131E3A]/75 hover:border-white/35'
@@ -172,7 +189,7 @@ export function TitleScreen({
                 <h2 className="font-display text-base sm:text-lg font-extrabold text-white">
                   {t.modeAdventureTitle}
                 </h2>
-                <p className="mt-1 text-xs leading-snug text-blue-100/80">
+                <p className="mt-0.5 sm:mt-1 text-xs leading-snug text-blue-100/80">
                   {t.modeAdventureDesc}
                 </p>
               </div>
@@ -184,13 +201,13 @@ export function TitleScreen({
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between gap-2 text-xs font-mono font-bold tabular-nums text-yellow-300">
+            <div className="mt-2 sm:mt-2.5 flex items-center justify-between gap-2 text-xs font-mono font-bold tabular-nums text-yellow-300">
               <div className="flex items-center gap-2">
                 <span>{t.levelLabel} {highScores.adventureLevel}</span>
                 <span aria-hidden="true">·</span>
                 <span>{highScores.adventure.toLocaleString()}</span>
               </div>
-              {highScores.adventure > 0 && (
+              {(highScores.adventure > 0 || highScores.adventureLevel > 1) && (
                 <span
                   role="button"
                   tabIndex={0}
@@ -207,7 +224,7 @@ export function TitleScreen({
                   className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-white/5 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-blue-200 hover:bg-white/15 cursor-pointer"
                 >
                   <RotateCcw className="h-2.5 w-2.5" />
-                  <span>{t.resetRecordBtn}</span>
+                  <span>{t.resetLevelBtn}</span>
                 </span>
               )}
             </div>
@@ -333,11 +350,11 @@ export function TitleScreen({
         </div>
 
         {/* Play + Install Actions */}
-        <div className="mt-5 sm:mt-7 flex w-full flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3">
+        <div className="mt-3.5 sm:mt-7 flex w-full flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => onStart()}
-            className="h-12 sm:h-14 w-full sm:w-auto sm:min-w-[240px] rounded-2xl border-b-4 border-emerald-700 bg-emerald-500 px-8 font-display text-lg font-extrabold tracking-wide text-white shadow-lg hover:bg-emerald-400 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
+            className="h-11 sm:h-14 w-full sm:w-auto sm:min-w-[240px] rounded-2xl border-b-4 border-emerald-700 bg-emerald-500 px-8 font-display text-base sm:text-lg font-extrabold tracking-wide text-white shadow-lg hover:bg-emerald-400 active:translate-y-0.5 transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
           >
             {t.startGame}
           </button>

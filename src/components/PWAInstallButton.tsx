@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Laptop, WifiOff } from 'lucide-react';
+import { Download, ExternalLink, FileDown, Laptop, WifiOff } from 'lucide-react';
 import { useState } from 'react';
 import { useOnlineStatus, usePWAInstall } from '../hooks/usePWAInstall';
 import { TRANSLATIONS } from '../puzzle/i18n';
@@ -38,7 +38,7 @@ export function PWAInstallButton({ lang, compact = false }: PWAInstallButtonProp
         type="button"
         onClick={() => void handleClick()}
         className={`inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-yellow-400/55 bg-[#131E3A]/90 font-display font-bold text-yellow-300 hover:bg-[#1A2950] hover:border-yellow-300 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-yellow-300 ${
-          compact ? 'h-10 sm:h-11 px-3 text-xs' : 'h-12 sm:h-14 w-full sm:w-auto px-5 text-sm sm:text-base'
+          compact ? 'h-10 sm:h-11 px-3 text-xs' : 'h-11 sm:h-14 w-full sm:w-auto px-5 text-sm sm:text-base'
         }`}
       >
         {isIOS || isInstallable ? (
@@ -88,6 +88,15 @@ export function PWAInstallButton({ lang, compact = false }: PWAInstallButtonProp
                 <span>{t.openNewTabInstall}</span>
               </a>
             )}
+
+            <a
+              href="/Nova_Block_Play_Market_Qollanma.html"
+              download="Nova_Block_Play_Market_Qollanma.html"
+              className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-amber-400/45 bg-amber-400/15 px-3 text-xs font-bold text-amber-200 hover:bg-amber-400/25 transition-colors"
+            >
+              <FileDown className="h-4 w-4 shrink-0" />
+              <span>{t.playStoreGuideBtn}</span>
+            </a>
 
             <button
               type="button"
