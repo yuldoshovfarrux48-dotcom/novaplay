@@ -28,11 +28,7 @@ jobs:
 
       - name: Install dependencies, build web, and sync Capacitor Android
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          elif [ -f package.json ]; then
-            npm install
-          fi
+          npm install --legacy-peer-deps
           npm run build
           npx cap sync android
 
